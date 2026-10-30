@@ -1262,7 +1262,9 @@ fn paint_overlay(scope: &mut DrawScope, overlay: &ToolOverlay, view: &ViewTransf
             if let Some(h) = hover {
                 if let Some(last) = anchors.last() {
                     // Rubber band: where the next anchor would land.
-                    draw_polyline_overlay(scope, &[last.pos, *h], primary.with_alpha(150));
+                    let start = view.world_to_screen(last.pos);
+                    let end = view.world_to_screen(*h);
+                    draw_polyline_overlay(scope, &[start, end], primary.with_alpha(150));
                 }
                 let sp = view.world_to_screen(*h);
                 draw_node_marker(scope, sp, primary.with_alpha(150));
@@ -1483,8 +1485,10 @@ fn draw_tangents(
         if tan.length_squared() <= 1e-12 {
             continue;
         }
-        draw_polyline_overlay(scope, &[anchor.pos, anchor.pos + tan], color);
-        draw_handle_dot(scope, view.world_to_screen(anchor.pos + tan), color);
+        let start = view.world_to_screen(anchor.pos);
+        let end = view.world_to_screen(anchor.pos + tan);
+        draw_polyline_overlay(scope, &[start, end], color);
+        draw_handle_dot(scope, end, color);
     }
 }
 
