@@ -724,11 +724,11 @@ fn ViewportStageHud(session: SessionRef) -> View {
     let anchor = if crate::shell::platform_shell_class() == crate::shell::ShellClass::Compact {
         Modifier::new()
             .absolute()
-            .offset(None, Some(Dp(16.0)), Some(Dp(16.0)), None)
+            .offset_top(Dp(16.0)).offset_right(Dp(16.0))
     } else {
         Modifier::new()
             .absolute()
-            .offset(Some(Dp(16.0)), Some(Dp(16.0)), None, None)
+            .offset_left(Dp(16.0)).offset_top(Dp(16.0))
     };
 
     Box(anchor).child(HudSurface(
@@ -814,7 +814,7 @@ fn ViewportHint(session: SessionRef) -> View {
     };
     Box(Modifier::new()
         .absolute()
-        .offset(Some(Dp(16.0)), None, None, Some(Dp(16.0))))
+        .offset_left(Dp(16.0)).offset_bottom(Dp(16.0)))
     .child(HudSurface(
         Text(text)
             .size(theme().typography.label_small)
@@ -1048,7 +1048,7 @@ fn ViewportControls(session: SessionRef) -> View {
 
     Box(Modifier::new()
         .absolute()
-        .offset(None, None, Some(Dp(16.0)), Some(Dp(16.0)))
+        .offset_right(Dp(16.0)).offset_bottom(Dp(16.0))
         .on_globally_positioned({
             let clearance = clearance.clone();
             move |r: Rect| {

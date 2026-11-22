@@ -11,14 +11,14 @@ repository = "https://github.com/mlm-games/renamite"
 
 [workspace.dependencies]
 
-repose-core = "0.31"
-repose-ui = "0.31"
-repose-material = "0.31"
-repose-canvas = "0.31"
-repose-docking = "0.31"
-repose-platform = "0.31"
-repose-render-wgpu = { version = "0.31", default-features = false }
-repose-text = "0.31"
+repose-core = "0.35"
+repose-ui = "0.35"
+repose-material = "0.35"
+repose-canvas = "0.35"
+repose-docking = "0.35"
+repose-platform = "0.35"
+repose-render-wgpu = { version = "0.35", default-features = false }
+repose-text = "0.35"
 
 game-utils = "0.4"
 
