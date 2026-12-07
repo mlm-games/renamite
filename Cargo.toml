@@ -56,8 +56,8 @@ base64 = "0.22"
 rustc-hash = "2.1"
 log = "0.4"
 
-rlobkit-dialogs = "0.6"
-rlobkit-app-events = "0.6"
+rlobkit-dialogs = "0.8"
+rlobkit-app-events = "0.8"
 web-workers = "0.3"
 
 env_logger = "0.11"
