@@ -1,3 +1,11 @@
+## v0.3.21
+
+- uncomment workspace repose deps
+- move to repose 0.38
+- repose 0.35 migration
+- fix: pin alignment lines drawn at wrong position (world vs screen coords)
+
+
 ## v0.3.17
 
 - add raster import (for easier gameart imports)

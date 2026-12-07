@@ -58,6 +58,16 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.3.21" date="2026-12-07" type="stable">
+      <description>
+        <ul>
+          <li>uncomment workspace repose deps</li>
+          <li>move to repose 0.38</li>
+          <li>repose 0.35 migration</li>
+          <li>fix: pin alignment lines drawn at wrong position (world vs screen coords)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.17" date="2026-10-15" type="stable">
       <description>
         <ul>
