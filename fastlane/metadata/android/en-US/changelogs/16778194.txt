@@ -1,3 +1,4 @@
+- give wasm builds a 16 MiB stack
 - uncomment workspace repose deps
 - move to repose 0.38
 - repose 0.35 migration
