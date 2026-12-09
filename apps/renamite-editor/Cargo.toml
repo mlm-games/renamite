@@ -20,7 +20,10 @@ apk_name = "renamite"
 build_targets = ["aarch64-linux-android"]
 split_per_abi = true
 resources = "../../others/packaging/res"
-android_libs = ["androidx.core:core-splashscreen:1.0.1"]
+android_libs = [
+    "org.jetbrains.kotlin:kotlin-bom:2.2.10!platform",
+    "androidx.core:core-splashscreen:1.0.1",
+]
 
 [package.metadata.android.application]
 label = "Renamite"
