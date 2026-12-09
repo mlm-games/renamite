@@ -22,6 +22,7 @@ split_per_abi = true
 resources = "../../others/packaging/res"
 android_libs = [
     "org.jetbrains.kotlin:kotlin-bom:2.2.10!platform",
+    "org.jetbrains.kotlin:kotlin-stdlib:2.2.10",
     "androidx.core:core-splashscreen:1.0.1",
 ]
 
