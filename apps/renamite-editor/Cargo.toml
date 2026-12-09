@@ -20,11 +20,13 @@ apk_name = "renamite"
 build_targets = ["aarch64-linux-android"]
 split_per_abi = true
 resources = "../../others/packaging/res"
+android_libs = ["androidx.core:core-splashscreen:1.0.1"]
 
 [package.metadata.android.application]
 label = "Renamite"
 fullscreen = false
 icon = "@drawable/ic_launcher_monochrome"
+theme = "@style/Theme.Splash"
 
 [package.metadata.android.sdk]
 version_code = 16778194
