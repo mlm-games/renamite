@@ -1243,10 +1243,10 @@ fn color_row(
         (c.b * 255.0) as u8
     );
     let alpha_pct = (c.a * 100.0).round() as i64;
-    let pressed: Rc<Cell<glam::DVec2>> = remember_with_key(
-        format!("colorrow_pressed_{}", path.as_str()),
-        || Cell::new(glam::DVec2::ZERO),
-    );
+    let pressed: Rc<Cell<glam::DVec2>> =
+        remember_with_key(format!("colorrow_pressed_{}", path.as_str()), || {
+            Cell::new(glam::DVec2::ZERO)
+        });
 
     // When a single node is selected, the swatch opens the color picker.
     // Style nodes target their own color; any other Color prop (image tint,

@@ -438,7 +438,8 @@ fn color_picker_overlay(session: SessionRef) -> View {
         })),
         Box(Modifier::new()
             .absolute()
-            .offset_left(Dp(x)).offset_top(Dp(y)))
+            .offset_left(Dp(x))
+            .offset_top(Dp(y)))
         .child(crate::color_picker::ColorPicker(
             picker.state.clone(),
             swatches,
@@ -833,7 +834,9 @@ fn CompactToolPalette(session: SessionRef) -> View {
     Box(Modifier::new()
         .absolute()
         .width(Dp(72.0))
-        .offset_left(Dp(12.0)).offset_top(Dp(12.0)).offset_bottom(Dp(bottom))
+        .offset_left(Dp(12.0))
+        .offset_top(Dp(12.0))
+        .offset_bottom(Dp(bottom))
         .background(theme().surface_container_high)
         .clip_rounded(Dp(12.0))
         .border(Dp(1.0), theme().outline_variant, Dp(12.0)))

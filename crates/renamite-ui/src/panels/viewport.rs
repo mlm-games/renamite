@@ -260,9 +260,7 @@ pub fn ViewportPanel(session: SessionRef) -> View {
                         s.renaming = None;
                     }
                     let world = s.viewport.view.screen_to_world(pos);
-                    if s.mode == crate::session::EditorMode::Interact
-                        || s.machine_preview_enabled
-                    {
+                    if s.mode == crate::session::EditorMode::Interact || s.machine_preview_enabled {
                         let to_engine = !pe.modifiers.alt;
                         s.viewport.pointer_route = Some(to_engine);
                         if pe.modifiers.alt {
@@ -413,9 +411,7 @@ pub fn ViewportPanel(session: SessionRef) -> View {
                     let tool = s.active_tool;
                     let outs = s.tool.cancel(tool);
                     s.apply_outputs(outs);
-                    if s.machine_preview_enabled
-                        || s.mode == crate::session::EditorMode::Interact
-                    {
+                    if s.machine_preview_enabled || s.mode == crate::session::EditorMode::Interact {
                         s.engine_pointer_leave();
                     }
                     if s.viewport.pan_last.is_some() {
@@ -430,9 +426,7 @@ pub fn ViewportPanel(session: SessionRef) -> View {
                 let session = session.clone();
                 move |_pe: PointerEvent| {
                     let mut s = session.borrow_mut();
-                    if s.machine_preview_enabled
-                        || s.mode == crate::session::EditorMode::Interact
-                    {
+                    if s.machine_preview_enabled || s.mode == crate::session::EditorMode::Interact {
                         s.engine_pointer_leave();
                     }
                 }
@@ -724,11 +718,13 @@ fn ViewportStageHud(session: SessionRef) -> View {
     let anchor = if crate::shell::platform_shell_class() == crate::shell::ShellClass::Compact {
         Modifier::new()
             .absolute()
-            .offset_top(Dp(16.0)).offset_right(Dp(16.0))
+            .offset_top(Dp(16.0))
+            .offset_right(Dp(16.0))
     } else {
         Modifier::new()
             .absolute()
-            .offset_left(Dp(16.0)).offset_top(Dp(16.0))
+            .offset_left(Dp(16.0))
+            .offset_top(Dp(16.0))
     };
 
     Box(anchor).child(HudSurface(
@@ -814,7 +810,8 @@ fn ViewportHint(session: SessionRef) -> View {
     };
     Box(Modifier::new()
         .absolute()
-        .offset_left(Dp(16.0)).offset_bottom(Dp(16.0)))
+        .offset_left(Dp(16.0))
+        .offset_bottom(Dp(16.0)))
     .child(HudSurface(
         Text(text)
             .size(theme().typography.label_small)
@@ -1048,7 +1045,8 @@ fn ViewportControls(session: SessionRef) -> View {
 
     Box(Modifier::new()
         .absolute()
-        .offset_right(Dp(16.0)).offset_bottom(Dp(16.0))
+        .offset_right(Dp(16.0))
+        .offset_bottom(Dp(16.0))
         .on_globally_positioned({
             let clearance = clearance.clone();
             move |r: Rect| {

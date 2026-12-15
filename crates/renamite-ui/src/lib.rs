@@ -175,9 +175,11 @@ pub fn FileMenu(session: SessionRef) -> View {
         DropdownMenuEntry::Item(DropdownMenuItem {
             text: text.into(),
             leading_icon: None,
+            selected_leading_icon: None,
             trailing_icon: None,
             on_click: action,
             enabled: true,
+            selected: false,
         })
     };
 
