@@ -33,7 +33,7 @@ icon = "@drawable/ic_launcher_monochrome"
 theme = "@style/Theme.Splash"
 
 [package.metadata.android.sdk]
-version_code = 16778194
+version_code = 16778204
 min_sdk_version = 26
 target_sdk_version = 37
 
