@@ -3450,8 +3450,8 @@ fn dropdown(key: impl Into<String>, label: String, items: Vec<DropdownMenuEntry>
                     let anchor = anchor.clone();
                     move |rect| {
                         anchor.set(Some(Vec2 {
-                            x: rect.x,
-                            y: rect.y + rect.h,
+                            x: Px(rect.x).to_dp().0,
+                            y: Px(rect.y + rect.h).to_dp().0,
                         }))
                     }
                 })
