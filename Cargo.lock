@@ -1215,7 +1215,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4014,7 +4014,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "repose-app"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "log",
  "repose-core",
@@ -4025,7 +4025,7 @@ dependencies = [
 
 [[package]]
 name = "repose-canvas"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "lyon_path",
  "lyon_tessellation",
@@ -4035,7 +4035,7 @@ dependencies = [
 
 [[package]]
 name = "repose-core"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "accesskit",
  "log",
@@ -4048,7 +4048,7 @@ dependencies = [
 
 [[package]]
 name = "repose-devtools"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "repose-core",
  "web-time",
@@ -4057,7 +4057,7 @@ dependencies = [
 
 [[package]]
 name = "repose-docking"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "repose-core",
  "repose-ui",
@@ -4066,7 +4066,7 @@ dependencies = [
 
 [[package]]
 name = "repose-macros"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4075,7 +4075,7 @@ dependencies = [
 
 [[package]]
 name = "repose-material"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "repose-canvas",
  "repose-core",
@@ -4087,7 +4087,7 @@ dependencies = [
 
 [[package]]
 name = "repose-navigation"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "log",
  "repose-core",
@@ -4098,7 +4098,7 @@ dependencies = [
 
 [[package]]
 name = "repose-platform"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -4133,7 +4133,7 @@ dependencies = [
 
 [[package]]
 name = "repose-render-wgpu"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -4153,7 +4153,7 @@ dependencies = [
 
 [[package]]
 name = "repose-text"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "font-awl",
  "js-sys",
@@ -4171,7 +4171,7 @@ dependencies = [
 
 [[package]]
 name = "repose-tree"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "log",
  "rapidhash",
@@ -4184,7 +4184,7 @@ dependencies = [
 
 [[package]]
 name = "repose-ui"
-version = "0.39.56"
+version = "0.39.57"
 dependencies = [
  "log",
  "repose-core",
@@ -4360,7 +4360,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4746,7 +4746,7 @@ dependencies = [
  "getrandom 0.4.4",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4755,7 +4755,7 @@ version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8c27177b12a6399ffc08b98f76f7c9a1f4fe9fc967c784c5a071fa8d93cf7e1"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -5438,8 +5438,7 @@ dependencies = [
 [[package]]
 name = "wesl"
 version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be113b462f90d3e303324739a4431bc63dfd0b463d7582cc76c1fd2093b5d470"
+source = "git+https://github.com/mlm-games/wesl-rs?rev=a712d25605515ac670b5797b574fd5027dfe8cb3#a712d25605515ac670b5797b574fd5027dfe8cb3"
 dependencies = [
  "annotate-snippets",
  "derive_more",
@@ -5455,8 +5454,7 @@ dependencies = [
 [[package]]
 name = "wesl-macros"
 version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d321ea9e1cc0a2e3de41c02e3a7586695a9c03beccb5460e938a7ccf00cb612"
+source = "git+https://github.com/mlm-games/wesl-rs?rev=a712d25605515ac670b5797b574fd5027dfe8cb3#a712d25605515ac670b5797b574fd5027dfe8cb3"
 dependencies = [
  "itertools",
  "proc-macro2",
@@ -5673,8 +5671,7 @@ dependencies = [
 [[package]]
 name = "wgsl-parse"
 version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "946419efa46664a8070c512fb358ac4acfc6e6215c2396ae5afeb9b72dd6ca7d"
+source = "git+https://github.com/mlm-games/wesl-rs?rev=a712d25605515ac670b5797b574fd5027dfe8cb3#a712d25605515ac670b5797b574fd5027dfe8cb3"
 dependencies = [
  "annotate-snippets",
  "derive_more",
@@ -5690,8 +5687,7 @@ dependencies = [
 [[package]]
 name = "wgsl-types"
 version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7aed068ca1dc8fb182f574c9f2ace45ec988c71ba050f6dd334883fe3b8a88e2"
+source = "git+https://github.com/mlm-games/wesl-rs?rev=a712d25605515ac670b5797b574fd5027dfe8cb3#a712d25605515ac670b5797b574fd5027dfe8cb3"
 dependencies = [
  "half",
  "itertools",
@@ -5720,7 +5716,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

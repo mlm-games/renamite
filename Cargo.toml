@@ -102,7 +102,10 @@ renamite-player = { path = "crates/renamite-player", version = "0.3.22" }
 renamite-mcp = { path = "crates/renamite-mcp", version = "0.3.22" }
 renamite-player-ui = { path = "crates/renamite-player-ui", version = "0.3.22" }
 
-# [patch.crates-io]
+[patch.crates-io]
+# NOTE: remove when repose-render-wgpu uses a wesl with deterministic module order (0.6 is).
+wesl = { git = "https://github.com/mlm-games/wesl-rs", rev = "a712d25605515ac670b5797b574fd5027dfe8cb3", package = "wesl" }
+
 # repose-core = { path = "../repose/crates/repose-core" }
 # repose-render-wgpu = { path = "../repose/crates/repose-render-wgpu" }
 # repose-canvas = { path = "../repose/crates/repose-canvas" }
