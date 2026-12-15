@@ -58,6 +58,28 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.3.22" date="2026-12-15" type="stable">
+      <description>
+        <ul>
+          <li>Add selected fields to dropdown menu items</li>
+          <li>Update offscreen descriptors for current wgpu</li>
+          <li>Check out repose sibling in GPU, pages, and release workflows</li>
+          <li>Use path deps on Repose 0.39</li>
+          <li>Use core-splashscreen 1.2.0</li>
+          <li>Bump cargo-rapk pin to 0.26.3</li>
+          <li>Pin kotlin-stdlib version for dex</li>
+          <li>Coordinate kotlin-stdlib for splashscreen dep</li>
+          <li>Bump rlobkit-app-events to 0.8.22</li>
+          <li>Use splash theme on Android</li>
+          <li>move rlobkit to 0.8, refresh lock</li>
+          <li>give wasm builds a 16 MiB stack</li>
+          <li>uncomment workspace repose deps</li>
+          <li>move to repose 0.38</li>
+          <li>repose 0.35 migration</li>
+          <li>fix: pin alignment lines drawn at wrong position (world vs screen coords)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.21" date="2026-12-07" type="stable">
       <description>
         <ul>

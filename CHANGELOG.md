@@ -1,3 +1,23 @@
+## v0.3.22
+
+- Add selected fields to dropdown menu items
+- Update offscreen descriptors for current wgpu
+- Check out repose sibling in GPU, pages, and release workflows
+- Use path deps on Repose 0.39
+- Use core-splashscreen 1.2.0
+- Bump cargo-rapk pin to 0.26.3
+- Pin kotlin-stdlib version for dex
+- Coordinate kotlin-stdlib for splashscreen dep
+- Bump rlobkit-app-events to 0.8.22
+- Use splash theme on Android
+- move rlobkit to 0.8, refresh lock
+- give wasm builds a 16 MiB stack
+- uncomment workspace repose deps
+- move to repose 0.38
+- repose 0.35 migration
+- fix: pin alignment lines drawn at wrong position (world vs screen coords)
+
+
 ## v0.3.21
 
 - uncomment workspace repose deps
