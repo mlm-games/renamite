@@ -19,6 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check out sibling repositories
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch main https://github.com/mlm-games/repose ../repose
+
       - name: Install Linux dependencies + Mesa software Vulkan
         run: |
           sudo apt-get update

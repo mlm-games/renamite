@@ -13,3 +13,6 @@ permissions:
 jobs:
   deploy:
     uses: mlm-games/ci/.github/workflows/pages.yml@v1
+    with:
+      sibling-checkouts: |
+        ../repose=mlm-games/repose@main

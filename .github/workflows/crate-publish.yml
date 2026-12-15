@@ -34,6 +34,8 @@ jobs:
     with:
       working-directory: .
       workspace-publish: true
+      sibling-checkouts: |
+        ../repose=mlm-games/repose@main
       bump-type: ${{ inputs.bump_type }}
       create-release: false
       generate-release-notes: false
