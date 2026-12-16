@@ -38,6 +38,7 @@ jobs:
       - name: Test offscreen renderer
         run: |
           cargo test -p renamite-render-offscreen
+          cargo test -p renamite-render-offscreen --test golden -- --test-threads=1
           cargo test -p renamite-render-offscreen -- --ignored
 
       - name: Template render smoke (CLI)

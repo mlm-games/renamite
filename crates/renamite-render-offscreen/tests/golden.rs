@@ -4,6 +4,9 @@
 //!
 //! Regenerate: RENAMITE_BLESS=1 cargo test -p renamite-render-offscreen --test golden
 //! Skips (with a warning) when no WGPU adapter is available.
+//!
+//! Run with `--test-threads=1`: every test spins up its own wgpu instance,
+//! and parallel llvmpipe devices in one process segfault intermittently.
 
 use glam::DVec2;
 use renamite_animation::{Animated, EasingHandle, EasingPreset, Frame, Interpolation};
