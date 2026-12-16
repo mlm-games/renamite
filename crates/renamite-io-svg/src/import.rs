@@ -45,7 +45,7 @@ const MAX_SVG_IMAGE_ALLOC: u64 = 128 * 1024 * 1024;
 /// `usvg` font resolver serving only the bundled default face, replacing
 /// the pre-0.51 `Options::fontdb_mut` registration.
 struct DefaultFontResolver {
-    data: Arc<[u8]>,
+    data: Arc<Vec<u8>>,
 }
 
 impl usvg::FontResolver for DefaultFontResolver {
@@ -78,7 +78,7 @@ pub fn import_with_report(bytes: &[u8]) -> Result<SvgReport<Document>, SvgError>
         options.font_family = family;
     }
     let font_resolver = DefaultFontResolver {
-        data: Arc::from(renamite_text::default_font_bytes()),
+        data: Arc::new(renamite_text::default_font_bytes().to_vec()),
     };
     let resolvers = usvg::Resolvers {
         image_href: usvg::ImageHrefResolver {
