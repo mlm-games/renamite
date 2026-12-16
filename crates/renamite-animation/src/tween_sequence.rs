@@ -197,13 +197,7 @@ impl<T: Tween> TweenBuilder<T> {
     }
 
     /// Append one eased tween step.
-    pub fn tween(
-        mut self,
-        from: T,
-        to: T,
-        duration: f64,
-        easing: EasingPreset,
-    ) -> Self {
+    pub fn tween(mut self, from: T, to: T, duration: f64, easing: EasingPreset) -> Self {
         let duration = finite_nonnegative(duration);
         let start = self.next_start();
         self.last_start = start;
@@ -264,7 +258,11 @@ impl<T: Tween> TweenBuilder<T> {
     }
 
     fn next_start(&self) -> f64 {
-        if self.parallel { self.group_start } else { self.cursor }
+        if self.parallel {
+            self.group_start
+        } else {
+            self.cursor
+        }
     }
 }
 
@@ -327,7 +325,11 @@ impl<T: Tween> TweenPlayer<T> {
                 self.finished = true;
             }
         }
-        let lower = if old == 0.0 && new > 0.0 { -f64::EPSILON } else { old };
+        let lower = if old == 0.0 && new > 0.0 {
+            -f64::EPSILON
+        } else {
+            old
+        };
         let fired = self.sequence.callbacks_between(lower, new);
         self.time = new;
         fired
@@ -335,7 +337,11 @@ impl<T: Tween> TweenPlayer<T> {
 }
 
 fn finite_nonnegative(value: f64) -> f64 {
-    if value.is_finite() { value.max(0.0) } else { 0.0 }
+    if value.is_finite() {
+        value.max(0.0)
+    } else {
+        0.0
+    }
 }
 
 #[cfg(test)]

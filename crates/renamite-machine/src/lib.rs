@@ -428,12 +428,7 @@ fn state_time_for_phase(state: &State, clips: &ClipMap, phase: f64) -> Option<f6
 
 /// Layer-local time for `to` that matches `from`'s phase, when both share a
 /// non-empty sync group.
-fn sync_aligned_time(
-    from: &State,
-    to: &State,
-    clips: &ClipMap,
-    from_time: f64,
-) -> Option<f64> {
+fn sync_aligned_time(from: &State, to: &State, clips: &ClipMap, from_time: f64) -> Option<f64> {
     let from_group = from.sync_group.as_deref()?;
     let to_group = to.sync_group.as_deref()?;
     if from_group.is_empty() || from_group != to_group {
@@ -1370,8 +1365,7 @@ fn sample_state(
                     };
                     match merged {
                         Some(v) => {
-                            let total =
-                                weight_sum.get(&key).copied().unwrap_or(0.0) + weight;
+                            let total = weight_sum.get(&key).copied().unwrap_or(0.0) + weight;
                             accumulator.insert(key.clone(), v);
                             weight_sum.insert(key, total);
                         }
@@ -1674,7 +1668,11 @@ fn in_circumcircle(d: (f64, f64), a: (f64, f64), b: (f64, f64), c: (f64, f64)) -
         - (bdx * bdx + bdy * bdy) * (adx * cdy - ady * cdx)
         + (cdx * cdx + cdy * cdy) * (adx * bdy - ady * bdx);
     let orient = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-    if orient > 0.0 { det > 1e-12 } else { det < -1e-12 }
+    if orient > 0.0 {
+        det > 1e-12
+    } else {
+        det < -1e-12
+    }
 }
 
 fn emit_events(
@@ -1991,7 +1989,10 @@ mod tests {
             point(0.0, 1.0),
             point(1.0, 1.0),
         ];
-        assert_eq!(blend2d_weights(&children, 1.0, 0.0), vec![0.0, 1.0, 0.0, 0.0]);
+        assert_eq!(
+            blend2d_weights(&children, 1.0, 0.0),
+            vec![0.0, 1.0, 0.0, 0.0]
+        );
         assert_eq!(
             blend2d_weights(&children, 0.5, 0.0),
             vec![0.5, 0.5, 0.0, 0.0]
@@ -2172,7 +2173,12 @@ mod tests {
         let layer = &machine.layers[0];
         let fade = instance.layers[0].fade.clone().expect("crossfade");
         let phase_a = state_phase(&layer.states[fade.from], &clips, fade.from_time).unwrap();
-        let phase_b = state_phase(&layer.states[instance.layers[0].current], &clips, instance.layers[0].time).unwrap();
+        let phase_b = state_phase(
+            &layer.states[instance.layers[0].current],
+            &clips,
+            instance.layers[0].time,
+        )
+        .unwrap();
         assert!(
             (phase_a - phase_b).abs() < 1e-12,
             "walk phase {phase_a} vs run phase {phase_b}"
