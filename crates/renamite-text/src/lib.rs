@@ -152,7 +152,7 @@ fn default_font_data() -> &'static Arc<[u8]> {
 }
 
 /// Raw bytes of the bundled default face, for callers that need to register
-/// the font with their own machinery (e.g. `usvg::Options::fontdb_mut`).
+/// the font with their own machinery (e.g. a `usvg` font resolver).
 pub fn default_font_bytes() -> &'static [u8] {
     DEFAULT_FONT
 }

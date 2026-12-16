@@ -8,6 +8,7 @@
 
 use std::collections::HashMap;
 use std::io::Cursor;
+use std::sync::Arc;
 
 use image::GenericImageView;
 use kurbo::Affine;
@@ -41,30 +42,63 @@ const MAX_SVG_TOTAL_IMAGE_BYTES: usize = 128 * 1024 * 1024;
 const MAX_SVG_IMAGE_DIMENSION: u32 = 16_384;
 const MAX_SVG_IMAGE_ALLOC: u64 = 128 * 1024 * 1024;
 
+/// `usvg` font resolver serving only the bundled default face, replacing
+/// the pre-0.51 `Options::fontdb_mut` registration.
+struct DefaultFontResolver {
+    data: Arc<[u8]>,
+}
+
+impl usvg::FontResolver for DefaultFontResolver {
+    fn select_font(&self, _font: &usvg::Font) -> Option<usvg::FontKey> {
+        Some(usvg::FontKey(0))
+    }
+
+    fn select_fallback(
+        &self,
+        _c: char,
+        _font: &usvg::Font,
+        used: &[usvg::FontKey],
+    ) -> Option<usvg::FontKey> {
+        (!used.contains(&usvg::FontKey(0))).then_some(usvg::FontKey(0))
+    }
+
+    fn load(&self, key: usvg::FontKey) -> Option<usvg::FontData> {
+        (key == usvg::FontKey(0)).then(|| usvg::FontData {
+            data: self.data.clone(),
+            index: 0,
+        })
+    }
+}
+
 pub fn import_with_report(bytes: &[u8]) -> Result<SvgReport<Document>, SvgError> {
     preflight_svg(bytes)?;
     let mut options = usvg::Options::default();
-    options.image_href_resolver.resolve_string = Box::new(|_, _| None);
-    options.image_href_resolver.resolve_data = Box::new(|mime, data, _| {
-        if data.len() as u64 > MAX_SVG_IMAGE_ALLOC {
-            return None;
-        }
-        match mime {
-            "image/png" => Some(ImageKind::PNG(data)),
-            "image/jpeg" | "image/jpg" => Some(ImageKind::JPEG(data)),
-            "image/gif" => Some(ImageKind::GIF(data)),
-            "image/webp" => Some(ImageKind::WEBP(data)),
-            _ => None,
-        }
-    });
-    options
-        .fontdb_mut()
-        .load_font_data(renamite_text::default_font_bytes().to_vec());
     // Resolve text with the same deterministic default face the editor uses.
     if let Some(family) = renamite_text::font_family_name(renamite_text::default_font_bytes()) {
         options.font_family = family;
     }
-    let tree = usvg::Tree::from_data(bytes, &options)?;
+    let font_resolver = DefaultFontResolver {
+        data: Arc::from(renamite_text::default_font_bytes()),
+    };
+    let resolvers = usvg::Resolvers {
+        image_href: usvg::ImageHrefResolver {
+            resolve_string: Box::new(|_, _, _| None),
+            resolve_data: Box::new(|mime, data, _, _| {
+                if data.len() as u64 > MAX_SVG_IMAGE_ALLOC {
+                    return None;
+                }
+                match mime {
+                    "image/png" => Some(ImageKind::PNG(data)),
+                    "image/jpeg" | "image/jpg" => Some(ImageKind::JPEG(data)),
+                    "image/gif" => Some(ImageKind::GIF(data)),
+                    "image/webp" => Some(ImageKind::WEBP(data)),
+                    _ => None,
+                }
+            }),
+        },
+        font: &font_resolver,
+    };
+    let tree = usvg::Tree::from_data(bytes, &options, &resolvers)?;
     validate_usvg_tree(&tree)?;
 
     let mut importer = Importer {
@@ -725,6 +759,15 @@ impl Importer {
             usvg::BlendMode::Saturation => BlendMode::Saturation,
             usvg::BlendMode::Color => BlendMode::Color,
             usvg::BlendMode::Luminosity => BlendMode::Luminosity,
+            usvg::BlendMode::PlusLighter => {
+                self.warnings.push(SvgWarning {
+                    path: path.into(),
+                    message:
+                        "SVG blend mode `plus-lighter` is not supported in Renamite and was approximated as normal"
+                            .into(),
+                });
+                BlendMode::Normal
+            }
         };
         if blend != BlendMode::Normal {
             node.kind = NodeKind::Layer(LayerProps {
@@ -936,10 +979,10 @@ impl Importer {
             return Ok(None);
         }
         let (mime, bytes) = match image.kind() {
-            ImageKind::PNG(data) => ("image/png", data.as_ref()),
-            ImageKind::JPEG(data) => ("image/jpeg", data.as_ref()),
-            ImageKind::GIF(data) => ("image/gif", data.as_ref()),
-            ImageKind::WEBP(data) => ("image/webp", data.as_ref()),
+            ImageKind::PNG(data) => ("image/png", data.as_slice()),
+            ImageKind::JPEG(data) => ("image/jpeg", data.as_slice()),
+            ImageKind::GIF(data) => ("image/gif", data.as_slice()),
+            ImageKind::WEBP(data) => ("image/webp", data.as_slice()),
             ImageKind::SVG(_) => {
                 self.warnings.push(SvgWarning {
                     path: path.into(),

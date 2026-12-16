@@ -23,17 +23,17 @@ repose-text = { version = "0.39", path = "../repose/crates/repose-text" }
 game-utils = "0.4"
 
 kurbo = { version = "0.13", features = ["serde"] }
-glam = { version = "0.33", default-features = false, features = [
+glam = { version = "0.34", default-features = false, features = [
     "std",
     "serde",
     "f64",
 ] }
 lyon_tessellation = "1.0.20"
 lyon_path = "1.0"
-linesweeper = "0.4"
+linesweeper = "0.5"
 wgpu = { version = "31", features = ["webgpu", "webgl"] }
 
-usvg = { version = "0.48", default-features = false, features = ["text"] }
+usvg = { version = "0.51", default-features = false, features = ["text"] }
 
 
 serde = { version = "1", features = ["derive", "rc"] }
@@ -52,7 +52,7 @@ image = { version = "0.25", default-features = false, features = [
     "jpeg",
     "webp",
 ] }
-base64 = "0.22"
+base64 = "0.23"
 rustc-hash = "2.1"
 log = "0.4"
 
@@ -64,7 +64,7 @@ env_logger = "0.11"
 futures-lite = "2"
 web-time = "1.1"
 directories = "6"
-windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.101", features = ["Win32_Storage_FileSystem"] }
 winit = "0.30"
 
 wasm-bindgen = "0.2"
@@ -75,7 +75,7 @@ console_error_panic_hook = "0.1"
 
 clap = { version = "4.5", features = ["derive"] }
 clap_complete = "4.5"
-pollster = "0.4"
+pollster = "1"
 tempfile = "3"
 
 renamite-animation = { path = "crates/renamite-animation", version = "0.3.22" }

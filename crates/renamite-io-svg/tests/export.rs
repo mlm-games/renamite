@@ -6,12 +6,8 @@ use renamite_io_svg::{export_frame, import};
 use renamite_model::{Color, Document, FillRule, Node, NodeKind, Parent, StyleKind, StylePaint};
 use renamite_model::{ShapeKind, evaluate};
 
-fn usvg_options() -> usvg::Options<'static> {
-    let mut options = usvg::Options::default();
-    options
-        .fontdb_mut()
-        .load_font_data(renamite_text::default_font_bytes().to_vec());
-    options
+fn usvg_options() -> usvg::Options {
+    usvg::Options::default()
 }
 
 #[test]
@@ -22,7 +18,9 @@ fn export_reparses_with_usvg() {
     let doc = import(svg.as_bytes()).unwrap();
     let out = export_frame(&doc, doc.main, 0.0).unwrap();
     assert!(out.contains("<svg"));
-    let reparsed = usvg::Tree::from_data(out.as_bytes(), &usvg_options()).unwrap();
+    let reparsed =
+        usvg::Tree::from_data(out.as_bytes(), &usvg_options(), &usvg::Resolvers::default())
+            .unwrap();
     assert_eq!(reparsed.size().width(), 100.0);
     assert_eq!(reparsed.size().height(), 100.0);
 }
@@ -84,7 +82,9 @@ fn export_bakes_a_width_profile_into_a_fill() {
     // A profile has no SVG equivalent: it is written as the outline it paints.
     assert!(out.contains("fill=\"#FF0000\""), "{out}");
     assert!(!out.contains("stroke-width"), "{out}");
-    let reparsed = usvg::Tree::from_data(out.as_bytes(), &usvg_options()).unwrap();
+    let reparsed =
+        usvg::Tree::from_data(out.as_bytes(), &usvg_options(), &usvg::Resolvers::default())
+            .unwrap();
     assert_eq!(reparsed.size().width(), 512.0);
 }
 
@@ -106,7 +106,8 @@ fn export_image_uses_data_uri() {
     let doc = import(svg.as_bytes()).unwrap();
     let out = export_frame(&doc, doc.main, 0.0).unwrap();
     assert!(out.contains("data:image/png;base64,"));
-    let _ = usvg::Tree::from_data(out.as_bytes(), &usvg_options()).unwrap();
+    let _ = usvg::Tree::from_data(out.as_bytes(), &usvg_options(), &usvg::Resolvers::default())
+        .unwrap();
 }
 
 #[test]
