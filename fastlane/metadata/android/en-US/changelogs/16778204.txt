@@ -1,3 +1,11 @@
+- Bump rlobkit to 0.8.40
+- Exclude golden tests from parallel run
+- Run golden tests serially
+- Format workspace
+- fix: wesl via crates.io 0.6
+- fix: drop wesl pin, repose uses 0.6
+- fix: pin deterministic wesl
+- Convert menu anchor px to dp
 - Add selected fields to dropdown menu items
 - Update offscreen descriptors for current wgpu
 - Check out repose sibling in GPU, pages, and release workflows
