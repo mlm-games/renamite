@@ -1,3 +1,4 @@
+- Bump glam, linesweeper, usvg and other deps
 - Bump rlobkit to 0.8.40
 - Exclude golden tests from parallel run
 - Run golden tests serially
