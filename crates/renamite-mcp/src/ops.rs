@@ -264,6 +264,9 @@ pub fn project_open(file: &mut RenFile, path: &Path) -> Result<Value, String> {
         .map_err(|_| format!("{} is not a .ren text document", path.display()))?;
     *file = renamite_io_ren::open(&source)
         .map_err(|error| format!("{} did not parse: {error}", path.display()))?;
+    // A hand-edited file can name a missing main composition; the editor
+    // repairs this the same way before building its engine.
+    file.document.ensure_main_composition();
     Ok(json!({"ok": true, "path": path.display().to_string()}))
 }
 
