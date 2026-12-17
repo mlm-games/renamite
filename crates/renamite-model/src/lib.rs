@@ -2178,7 +2178,7 @@ fn eval_group(
     scene: &mut Scene,
     depth: u32,
     ov: &Overrides,
-    /// Current artboard bounds in world space; inverted masks clip to it.
+    // Current artboard bounds in world space; inverted masks clip to it.
     world_scope: &BezPath,
     inherited_clips: &[u32],
     seed_paths: &[ShapeEntry],
