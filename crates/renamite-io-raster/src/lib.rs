@@ -28,6 +28,10 @@ use renamite_model::{
 
 pub const MAX_INPUT_BYTES: usize = 64 * 1024 * 1024;
 
+/// Cap on the decoded sheet, so a small compressed file cannot balloon into
+/// an unbounded allocation (and keeps every per-cell index product in u32).
+const MAX_SHEET_ALLOC: u64 = 256 * 1024 * 1024;
+
 /// One non-fatal compatibility warning.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RasterWarning {
@@ -125,9 +129,13 @@ pub fn import_with_report(
     if bytes.len() > MAX_INPUT_BYTES {
         return Err(RasterError::InputLimit("image larger than 64 MiB"));
     }
-    let image = image::ImageReader::new(Cursor::new(bytes))
+    let mut reader = image::ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
-        .map_err(|error| RasterError::Image(error.to_string()))?
+        .map_err(|error| RasterError::Image(error.to_string()))?;
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(MAX_SHEET_ALLOC);
+    reader.limits(limits);
+    let image = reader
         .decode()
         .map_err(|error| RasterError::Image(error.to_string()))?;
     let (width, height) = (image.width(), image.height());
