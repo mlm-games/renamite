@@ -3103,7 +3103,7 @@ fn layer_section(session: SessionRef, id: NodeId) -> Option<View> {
                                     ToolOutput::BeginTransaction("Set layer in".into()),
                                     ToolOutput::Commands(smallvec![EditorCommand::SetLayerProps {
                                         id,
-                                        in_frame: Some(Frame(v)),
+                                        in_frame: Some(Frame(v.min(out_f.saturating_sub(1)))),
                                         out_frame: None,
                                         time_stretch: None,
                                         blend: None,
@@ -3146,7 +3146,7 @@ fn layer_section(session: SessionRef, id: NodeId) -> Option<View> {
                                     ToolOutput::Commands(smallvec![EditorCommand::SetLayerProps {
                                         id,
                                         in_frame: None,
-                                        out_frame: Some(Frame(v)),
+                                        out_frame: Some(Frame(v.max(in_f.saturating_add(1)))),
                                         time_stretch: None,
                                         blend: None,
                                     }]),

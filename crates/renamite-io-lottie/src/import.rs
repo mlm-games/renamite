@@ -437,22 +437,35 @@ impl Importer {
             return;
         }
         let mut by_ind: HashMap<u64, usize> = HashMap::new();
+        // Explicit ids win; a layer without `ind` only fills the gap with its
+        // synthetic index+1 so it cannot shadow a real id.
         for (index, layer) in layers.iter().enumerate() {
-            let ind = layer
-                .get("ind")
-                .and_then(Value::as_u64)
-                .unwrap_or(index as u64 + 1);
-            by_ind.entry(ind).or_insert(index);
+            if let Some(ind) = lottie_index(layer.get("ind")) {
+                by_ind.entry(ind).or_insert(index);
+            }
         }
-        let parents: Vec<Option<usize>> = layers
-            .iter()
-            .map(|layer| {
-                layer
-                    .get("parent")
-                    .and_then(Value::as_u64)
-                    .and_then(|ind| by_ind.get(&ind).copied())
-            })
-            .collect();
+        for (index, layer) in layers.iter().enumerate() {
+            if lottie_index(layer.get("ind")).is_none() {
+                by_ind.entry(index as u64 + 1).or_insert(index);
+            }
+        }
+        let mut parents: Vec<Option<usize>> = Vec::with_capacity(layers.len());
+        for (index, layer) in layers.iter().enumerate() {
+            let parent = match lottie_index(layer.get("parent")) {
+                Some(ind) => {
+                    let resolved = by_ind.get(&ind).copied();
+                    if resolved.is_none() {
+                        self.warnings.push(LottieWarning::new(
+                            format!("layers/{index}"),
+                            format!("parent layer {ind} was not imported; parenting skipped"),
+                        ));
+                    }
+                    resolved
+                }
+                None => None,
+            };
+            parents.push(parent);
+        }
         let originals: Vec<Option<AnimatedTransform>> = imported
             .iter()
             .map(|id| id.map(|id| self.document.nodes[id].transform.clone()))
@@ -464,9 +477,20 @@ impl Importer {
             let Some(mut transform) = originals[index].clone() else {
                 continue;
             };
+            let own_mapping = layer_time_mapping(&layers[index]);
+            let mut warned = false;
             let mut seen = HashSet::new();
             seen.insert(index);
             while seen.insert(current) {
+                if !time_mappings_match(own_mapping, layer_time_mapping(&layers[current]))
+                    && !warned
+                {
+                    self.warnings.push(LottieWarning::new(
+                        format!("layers/{index}"),
+                        "parent chain uses a different time stretch; the baked parent transform is sampled at this layer's time".into(),
+                    ));
+                    warned = true;
+                }
                 if let Some(Some(ancestor)) = originals.get(current) {
                     transform = ancestor.compose_parent(&transform);
                 }
@@ -1392,6 +1416,34 @@ fn frame_number(value: f64) -> Frame {
     } else {
         Frame(rounded as i64)
     }
+}
+
+/// A Lottie numeric id, tolerating writers that emit `1.0` for integers.
+fn lottie_index(value: Option<&Value>) -> Option<u64> {
+    let value = value?;
+    value.as_u64().or_else(|| {
+        value
+            .as_f64()
+            .filter(|v| v.is_finite() && *v >= 0.0 && v.fract() == 0.0)
+            .map(|v| v as u64)
+    })
+}
+
+/// A layer's time mapping: composition frame to local frame is
+/// `(frame - ip) / sr + ip`.
+fn layer_time_mapping(layer: &Value) -> (f64, f64) {
+    (
+        layer.get("ip").and_then(Value::as_f64).unwrap_or(0.0),
+        layer
+            .get("sr")
+            .and_then(Value::as_f64)
+            .filter(|sr| sr.is_finite() && *sr > 0.0)
+            .unwrap_or(1.0),
+    )
+}
+
+fn time_mappings_match(a: (f64, f64), b: (f64, f64)) -> bool {
+    (a.1 == 1.0 && b.1 == 1.0) || (a.0 == b.0 && a.1 == b.1)
 }
 
 fn required_u32(value: &Value, field: &'static str) -> Result<u32, LottieError> {

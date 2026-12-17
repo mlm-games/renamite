@@ -164,7 +164,7 @@ pub fn width_profile_preset(preset: &str) -> Option<StrokeProfile> {
     let points = match preset {
         "Taper In" => vec![(0.0, 0.0), (1.0, 1.0)],
         "Taper Out" => vec![(0.0, 1.0), (1.0, 0.0)],
-        "Tickle In-Out" => vec![(0.0, 0.0), (0.5, 1.0), (1.0, 0.0)],
+        "Taper In-Out" => vec![(0.0, 0.0), (0.5, 1.0), (1.0, 0.0)],
         "Bulge" => vec![(0.0, 0.35), (0.35, 1.0), (0.65, 1.0), (1.0, 0.35)],
         "Ripple" => vec![
             (0.0, 1.0),

@@ -71,6 +71,16 @@ impl RenFile {
     /// Repair invariants after parsing (legacy files predate order vecs).
     pub fn normalize(&mut self) {
         self.document.normalize_assets();
+        for node in self.document.nodes.values_mut() {
+            if let renamite_model::NodeKind::Layer(props) = &mut node.kind
+                && props.out_frame <= props.in_frame
+            {
+                // Layer windows are half-open, so an empty one shows nothing.
+                // Before that rule a layer with in == out was one visible
+                // frame, and the In/Out editors can still produce it.
+                props.out_frame.0 = props.in_frame.0.saturating_add(1);
+            }
+        }
         let mut seen = HashSet::new();
         self.clip_order
             .retain(|id| self.clips.contains_key(*id) && seen.insert(*id));
@@ -565,5 +575,26 @@ mod normalize_tests {
         file.clip_order = vec![clip, clip];
         file.normalize();
         assert_eq!(file.clip_order, vec![clip]);
+    }
+
+    #[test]
+    fn empty_layer_window_is_repaired() {
+        use renamite_model::{LayerProps, Node, NodeKind, Parent};
+        let mut file = RenFile::new(renamite_model::Document::empty(), "layer");
+        let main = file.document.main;
+        let layer = file.document.create_node(Node::new(
+            "layer",
+            NodeKind::Layer(LayerProps {
+                in_frame: renamite_animation::Frame(5),
+                out_frame: renamite_animation::Frame(5),
+                ..LayerProps::default()
+            }),
+        ));
+        file.document.attach(layer, Parent::Comp(main), 0).unwrap();
+        file.normalize();
+        let NodeKind::Layer(props) = &file.document.nodes[layer].kind else {
+            unreachable!()
+        };
+        assert_eq!(props.out_frame, renamite_animation::Frame(6));
     }
 }
