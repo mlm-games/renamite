@@ -39,6 +39,7 @@ pub fn import_stroke(
     warnings: &mut Vec<SvgWarning>,
 ) -> Option<renamite_model::Node> {
     let paint = import_paint(stroke.paint(), context, warnings)?;
+    let scale = context.length_scale();
     let cap = match stroke.linecap() {
         usvg::LineCap::Butt => StrokeCap::Butt,
         usvg::LineCap::Round => StrokeCap::Round,
@@ -54,15 +55,15 @@ pub fn import_stroke(
         .map(|array| renamite_model::AnimatedDash {
             dashes: array
                 .iter()
-                .map(|d| renamite_animation::Animated::new(*d as f64))
+                .map(|d| renamite_animation::Animated::new(*d as f64 * scale))
                 .collect(),
-            offset: renamite_animation::Animated::new(stroke.dashoffset() as f64),
+            offset: renamite_animation::Animated::new(stroke.dashoffset() as f64 * scale),
         });
     let mut node = renamite_model::Node::new(
         context.name("Stroke"),
         renamite_model::NodeKind::Style(renamite_model::StyleKind::Stroke {
             paint,
-            width: renamite_animation::Animated::new(stroke.width().get() as f64),
+            width: renamite_animation::Animated::new(stroke.width().get() as f64 * scale),
             cap,
             join,
             dash,

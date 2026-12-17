@@ -585,6 +585,19 @@ impl PaintContext {
     pub fn paint_affine(&self, gradient_transform: usvg::Transform) -> Affine {
         self.element_affine * usvg_transform_to_kurbo(gradient_transform)
     }
+
+    /// Uniform scale of the element transform. Geometry is baked into world
+    /// space while stroke lengths (width, dashes) stay in the element's local
+    /// space, so they must be multiplied by this.
+    pub fn length_scale(&self) -> f64 {
+        let [a, b, c, d, _, _] = self.element_affine.as_coeffs();
+        let determinant = (a * d - b * c).abs();
+        if determinant.is_finite() && determinant > 1e-12 {
+            determinant.sqrt()
+        } else {
+            1.0
+        }
+    }
 }
 
 struct ImportTree {

@@ -374,3 +374,21 @@ fn import_rejects_excessive_svg_nesting() {
         Err(SvgError::InputLimit(_))
     ));
 }
+
+#[test]
+fn stroke_width_follows_element_scale() {
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+        <g transform="scale(2)">
+            <path d="M0 0 L10 0" stroke="#000000" stroke-width="3" fill="none"/>
+        </g>
+    </svg>"##;
+    let doc = import(svg.as_bytes()).unwrap();
+    let strokes = find_all(&doc, |n| {
+        matches!(n.kind, NodeKind::Style(StyleKind::Stroke { .. }))
+    });
+    assert_eq!(strokes.len(), 1);
+    let NodeKind::Style(StyleKind::Stroke { width, .. }) = &doc.nodes[strokes[0]].kind else {
+        unreachable!()
+    };
+    assert!((width.base - 6.0).abs() < 1e-6, "got {}", width.base);
+}
