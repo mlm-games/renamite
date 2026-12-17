@@ -280,7 +280,7 @@ fn RangeEditor(
                     }
                 })),
                 text_style: repose_core::TextStyle {
-                    font_size: th.typography.body_small,
+                    font_size: th.typography.body_small.into(),
                     ..Default::default()
                 },
                 ..Default::default()

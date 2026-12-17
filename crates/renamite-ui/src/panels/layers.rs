@@ -557,7 +557,7 @@ fn rename_field(session: SessionRef, _id: renamite_model::NodeId, draft: String)
                     move |_| session.borrow_mut().commit_rename()
                 })),
                 text_style: repose_core::TextStyle {
-                    font_size: theme().typography.body_medium,
+                    font_size: theme().typography.body_medium.into(),
                     ..Default::default()
                 },
                 ..Default::default()

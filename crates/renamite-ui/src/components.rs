@@ -517,7 +517,7 @@ pub fn AppTextFieldWith(
             focus_tracker: Some(focused),
             cursor_brush: Some(field_cursor_brush()),
             text_style: repose_core::TextStyle {
-                font_size: th.typography.body_medium,
+                font_size: th.typography.body_medium.into(),
                 color: Some(th.on_surface),
                 ..Default::default()
             },
@@ -591,7 +591,7 @@ pub fn name_field(
             })),
             cursor_brush: Some(field_cursor_brush()),
             text_style: repose_core::TextStyle {
-                font_size: th.typography.body_medium,
+                font_size: th.typography.body_medium.into(),
                 color: Some(th.on_surface),
                 ..Default::default()
             },
