@@ -2059,6 +2059,7 @@ pub fn evaluate_with(doc: &Document, comp: CompId, frame: f64, ov: &Overrides) -
             scope,
             &[],
             &[],
+            &mut Vec::new(),
         );
     }
     scene
@@ -2129,6 +2130,7 @@ fn eval_group(
     scope_rect: kurbo::Rect,
     inherited_clips: &[u32],
     seed_paths: &[ShapeEntry],
+    precomp_stack: &mut Vec<CompId>,
 ) {
     if depth >= MAX_DEPTH {
         return;
@@ -2260,6 +2262,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
+                    precomp_stack,
                 );
             }
             NodeKind::Layer(lp) => {
@@ -2287,6 +2290,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
+                    precomp_stack,
                 );
             }
             NodeKind::Image(image_node) => {
@@ -2385,7 +2389,11 @@ fn eval_group(
                 };
                 let cf = (frame - time_map.offset.0 as f64) / stretch;
                 if let Some(c) = doc.compositions.get(*comp) {
+                    if precomp_stack.contains(comp) {
+                        continue;
+                    }
                     let pre_scope = kurbo::Rect::new(0.0, 0.0, c.size.0 as f64, c.size.1 as f64);
+                    precomp_stack.push(*comp);
                     eval_group(
                         doc,
                         &c.children,
@@ -2399,7 +2407,9 @@ fn eval_group(
                         pre_scope,
                         clips,
                         &[],
+                        precomp_stack,
                     );
+                    precomp_stack.pop();
                 }
             }
             NodeKind::Use { target } => {
@@ -2474,6 +2484,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
+                    precomp_stack,
                 );
             }
             NodeKind::Style(st) => {
@@ -2495,6 +2506,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
+                    precomp_stack,
                 );
             }
             NodeKind::Shape(_) | NodeKind::Text(_) if !n.children.is_empty() => {
@@ -2525,6 +2537,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &seeds,
+                    precomp_stack,
                 );
             }
             _ => {}
