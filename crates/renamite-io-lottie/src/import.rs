@@ -487,7 +487,7 @@ impl Importer {
                 {
                     self.warnings.push(LottieWarning::new(
                         format!("layers/{index}"),
-                        "parent chain uses a different time stretch; the baked parent transform is sampled at this layer's time".into(),
+                        "parent chain uses a different time stretch; the baked parent transform is sampled at this layer's time",
                     ));
                     warned = true;
                 }
