@@ -478,11 +478,14 @@ impl Importer {
                 continue;
             };
             let own_mapping = layer_time_mapping(&layers[index]);
+            let own_animated = lottie_transform_is_animated(layers[index].get("ks"));
             let mut warned = false;
             let mut seen = HashSet::new();
             seen.insert(index);
             while seen.insert(current) {
-                if !time_mappings_match(own_mapping, layer_time_mapping(&layers[current]))
+                let ancestor_animated = lottie_transform_is_animated(layers[current].get("ks"));
+                if (own_animated || ancestor_animated)
+                    && !time_mappings_match(own_mapping, layer_time_mapping(&layers[current]))
                     && !warned
                 {
                     self.warnings.push(LottieWarning::new(
@@ -491,9 +494,10 @@ impl Importer {
                     ));
                     warned = true;
                 }
-                if let Some(Some(ancestor)) = originals.get(current) {
-                    transform = ancestor.compose_parent(&transform);
-                }
+                // The layer's own `ks`, not the imported root: a masked image
+                // layer's transform lives on the image inside a wrapper group.
+                let ancestor = import_transform(layers[current].get("ks").unwrap_or(&Value::Null));
+                transform = ancestor.compose_parent(&transform);
                 match parents[current] {
                     Some(next) => current = next,
                     None => break,
@@ -1444,6 +1448,18 @@ fn layer_time_mapping(layer: &Value) -> (f64, f64) {
 
 fn time_mappings_match(a: (f64, f64), b: (f64, f64)) -> bool {
     (a.1 == 1.0 && b.1 == 1.0) || (a.0 == b.0 && a.1 == b.1)
+}
+
+/// True when any property under a Lottie `ks` object carries keyframes.
+fn lottie_transform_is_animated(ks: Option<&Value>) -> bool {
+    let Some(ks) = ks else {
+        return false;
+    };
+    ks.as_object().is_some_and(|object| {
+        object
+            .values()
+            .any(|prop| prop.get("a").and_then(Value::as_u64) == Some(1))
+    })
 }
 
 fn required_u32(value: &Value, field: &'static str) -> Result<u32, LottieError> {

@@ -157,6 +157,9 @@ pub fn cmd_remove_stroke_for_shape(doc: &Document, shape_id: NodeId) -> Option<E
     Some(EditorCommand::RemoveNode { id: stroke })
 }
 
+/// Presets the editor offers next to a stroke with no width profile.
+pub const WIDTH_PROFILE_PRESETS: [&str; 2] = ["Taper In-Out", "Bulge"];
+
 /// Width profiles a stroke can take in one command. Motion work reaches for a
 /// taper or a ripple far more often than for a hand-placed curve, and a preset
 /// is one undo step either way.
@@ -239,7 +242,7 @@ mod tests {
 
     #[test]
     fn ui_profile_presets_exist() {
-        for preset in ["Taper In-Out", "Bulge"] {
+        for preset in WIDTH_PROFILE_PRESETS {
             assert!(width_profile_preset(preset).is_some(), "{preset}");
         }
     }

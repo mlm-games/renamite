@@ -561,6 +561,65 @@ mod tests {
         );
     }
 
+    fn parented_layers(parent_sr: u64, parent_ip: u64, child_ip: u64) -> serde_json::Value {
+        serde_json::json!({
+            "v": "5.7.0",
+            "fr": 30,
+            "ip": 0,
+            "op": 60,
+            "w": 200,
+            "h": 200,
+            "layers": [
+                {
+                    "ty": 4, "ind": 1, "nm": "parent", "ip": parent_ip, "op": 60,
+                    "st": 0, "sr": parent_sr,
+                    "ks": {
+                        "p": {
+                            "a": 1,
+                            "k": [
+                                {"t": 0, "s": [0, 0, 0], "e": [100, 0, 0]},
+                                {"t": 60, "s": [100, 0, 0]}
+                            ]
+                        }
+                    },
+                    "shapes": []
+                },
+                {
+                    "ty": 4, "ind": 2, "parent": 1, "nm": "child", "ip": child_ip, "op": 60,
+                    "st": 0, "sr": 1,
+                    "ks": {"p": {"a": 0, "k": [10, 0, 0]}},
+                    "shapes": []
+                }
+            ]
+        })
+    }
+
+    #[test]
+    fn time_stretched_parent_chain_warns() {
+        let report = import_with_report(&parented_layers(2, 0, 0)).unwrap();
+        assert!(
+            report
+                .warnings
+                .iter()
+                .any(|w| w.message.contains("time stretch")),
+            "expected a time stretch warning, got {:?}",
+            report.warnings
+        );
+    }
+
+    #[test]
+    fn same_time_mapping_parent_does_not_warn() {
+        let report = import_with_report(&parented_layers(1, 10, 0)).unwrap();
+        assert!(
+            !report
+                .warnings
+                .iter()
+                .any(|w| w.message.contains("time stretch")),
+            "unexpected time stretch warning: {:?}",
+            report.warnings
+        );
+    }
+
     #[test]
     fn layer_parent_transform_is_baked() {
         let json = serde_json::json!({

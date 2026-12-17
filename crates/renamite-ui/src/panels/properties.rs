@@ -19,8 +19,9 @@ use renamite_behavior_common::modifiers::{
     cmd_add_round_corners_after, cmd_add_trim_path_after, cmd_add_warp_after, cmd_add_zigzag_after,
 };
 use renamite_behavior_common::stroke::{
-    cmd_add_stroke_dash_pair, cmd_clear_stroke_profile, cmd_disable_stroke_dash,
-    cmd_enable_stroke_dash, cmd_remove_stroke_dash_pair, cmd_seed_stroke_profile,
+    WIDTH_PROFILE_PRESETS, cmd_add_stroke_dash_pair, cmd_clear_stroke_profile,
+    cmd_disable_stroke_dash, cmd_enable_stroke_dash, cmd_remove_stroke_dash_pair,
+    cmd_seed_stroke_profile,
 };
 use renamite_history::{EditorCommand, ToolOutput, resolve_property_edit};
 use renamite_model::{
@@ -4722,7 +4723,7 @@ fn stroke_width_profile_section(session: SessionRef, id: NodeId) -> Option<View>
             )),
         );
     } else {
-        for preset in ["Taper In-Out", "Bulge"] {
+        for preset in WIDTH_PROFILE_PRESETS {
             children.push(
                 Row(Modifier::new()
                     .height(Dp(36.0))

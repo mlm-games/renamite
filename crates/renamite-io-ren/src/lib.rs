@@ -78,7 +78,12 @@ impl RenFile {
                 // Layer windows are half-open, so an empty one shows nothing.
                 // Before that rule a layer with in == out was one visible
                 // frame, and the In/Out editors can still produce it.
-                props.out_frame.0 = props.in_frame.0.saturating_add(1);
+                if props.in_frame.0 < i64::MAX {
+                    props.out_frame.0 = props.in_frame.0 + 1;
+                } else {
+                    props.in_frame.0 = i64::MAX - 1;
+                    props.out_frame.0 = i64::MAX;
+                }
             }
         }
         let mut seen = HashSet::new();
