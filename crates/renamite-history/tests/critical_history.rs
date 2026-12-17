@@ -140,3 +140,99 @@ fn grouping_undo_restores_original_sibling_order() {
     history.redo(&mut fixture.project()).unwrap();
     assert_eq!(fixture.document.nodes[group].children, vec![a, c]);
 }
+
+#[test]
+fn grouping_selection_undo_restores_original_sibling_order() {
+    let mut fixture = Fixture::new();
+    let main = fixture.document.main;
+    let a = fixture
+        .document
+        .create_node(Node::new("a", NodeKind::Group));
+    let b = fixture
+        .document
+        .create_node(Node::new("b", NodeKind::Group));
+    let c = fixture
+        .document
+        .create_node(Node::new("c", NodeKind::Group));
+    for id in [a, b, c] {
+        fixture
+            .document
+            .attach(id, Parent::Comp(main), usize::MAX)
+            .unwrap();
+    }
+    let original = fixture.document.compositions[main].children.clone();
+    let mut history = History::new();
+
+    history
+        .apply(
+            &mut fixture.project(),
+            EditorCommand::GroupSelection {
+                ids: vec![b, c],
+                parent: Parent::Comp(main),
+                index: 0,
+                group: None,
+            },
+        )
+        .unwrap();
+    history.commit();
+    history.undo(&mut fixture.project()).unwrap();
+    assert_eq!(fixture.document.compositions[main].children, original);
+}
+
+#[test]
+fn moving_one_clip_key_keeps_the_rest() {
+    use renamite_animation::{EasingHandle, Frame, Interpolation};
+    use renamite_history::ClipKeyMove;
+    use renamite_machine::{Clip, Track};
+    use renamite_model::KeyframeData;
+
+    let mut fixture = Fixture::new();
+    let node = fixture
+        .document
+        .create_node(Node::new("node", NodeKind::Group));
+    let prop = PropPath::new("opacity");
+    let key = |frame: i64, value: f64| KeyframeData {
+        frame: Frame(frame),
+        value: Value::F64(value),
+        interpolation: Interpolation::Linear,
+        ease_out: EasingHandle::LINEAR_OUT,
+        ease_in: EasingHandle::LINEAR_IN,
+    };
+    let clip = fixture.clips.insert(Clip {
+        name: "clip".into(),
+        range: (Frame(0), Frame(20)),
+        tracks: vec![Track {
+            node,
+            prop: prop.clone(),
+            keys: vec![key(0, 0.0), key(10, 0.5), key(20, 1.0)],
+        }],
+        events: Vec::new(),
+    });
+    fixture.clip_order.push(clip);
+    let frames = |fixture: &Fixture| -> Vec<i64> {
+        fixture.clips[clip].tracks[0]
+            .keys
+            .iter()
+            .map(|key| key.frame.0)
+            .collect()
+    };
+    let mut history = History::new();
+
+    history
+        .apply(
+            &mut fixture.project(),
+            EditorCommand::MoveClipKeys {
+                moves: vec![ClipKeyMove {
+                    clip,
+                    node,
+                    prop,
+                    from: Frame(0),
+                    to: Frame(5),
+                }],
+            },
+        )
+        .unwrap();
+    assert_eq!(frames(&fixture), vec![5, 10, 20]);
+    history.undo(&mut fixture.project()).unwrap();
+    assert_eq!(frames(&fixture), vec![0, 10, 20]);
+}

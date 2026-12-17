@@ -1402,16 +1402,21 @@ fn apply_document_command(
                     return Err(error.into());
                 }
             }
-            // Undo order matters: move ids back to their original parents
-            // FIRST, then detach the (now empty) group. Since undo applies
-            // the inverse list in reverse order, put the RemoveNode first so
-            // it runs last.
-            let mut inverse = vec![RemoveNode { id: gid }];
-            inverse.extend(originals.into_iter().map(|(id, parent, index)| MoveNode {
-                id,
-                new_parent: parent,
-                index,
-            }));
+            // Undo applies an inverse list in reverse, so store the moves
+            // bottom-up followed by the group removal: undo then detaches the
+            // group first and re-inserts each id at its original index, which
+            // reconstructs the sibling order exactly.
+            let mut ordered = originals;
+            ordered.sort_by_key(|(_, _, index)| std::cmp::Reverse(*index));
+            let mut inverse: Vec<EditorCommand> = ordered
+                .into_iter()
+                .map(|(id, parent, index)| MoveNode {
+                    id,
+                    new_parent: parent,
+                    index,
+                })
+                .collect();
+            inverse.push(RemoveNode { id: gid });
             Ok((Some(gid), inverse))
         }
         SetNodeFlags {
@@ -2653,14 +2658,14 @@ fn move_clip_keys(
                 .iter_mut()
                 .find(|track| track.node == group.node && track.prop == group.prop)
                 .ok_or(EditError::MissingTrack)?;
-            for frame in snapshots[group_index].iter().map(|key| key.frame) {
+            for m in group.moves.iter().filter(|m| m.from != m.to) {
                 let index = track
                     .keys
-                    .binary_search_by_key(&frame, |key| key.frame)
-                    .map_err(|_| EditError::NoClipKey(frame.0))?;
+                    .binary_search_by_key(&m.from, |key| key.frame)
+                    .map_err(|_| EditError::NoClipKey(m.from.0))?;
                 track.keys.remove(index);
             }
-            for m in &group.moves {
+            for m in group.moves.iter().filter(|m| m.from != m.to) {
                 let mut key = snapshots[group_index]
                     .iter()
                     .find(|key| key.frame == m.from)
