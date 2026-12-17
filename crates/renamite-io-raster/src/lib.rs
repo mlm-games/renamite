@@ -228,14 +228,7 @@ fn build(
             .expect("empty document always has a main composition");
         composition.size = (cw, ch);
         composition.rate = options.rate;
-        composition.range = (
-            Frame(0),
-            Frame(if layout.frames > 1 {
-                i64::from(layout.frames) - 1
-            } else {
-                1
-            }),
-        );
+        composition.range = (Frame(0), Frame(i64::from(layout.frames)));
     }
 
     let asset = asset_needed.then(|| {
@@ -261,7 +254,7 @@ fn build(
             format!("frame{frame}"),
             NodeKind::Layer(LayerProps {
                 in_frame: Frame(i64::from(frame)),
-                out_frame: Frame(i64::from(frame)),
+                out_frame: Frame(i64::from(frame) + 1),
                 time_stretch: 1.0,
                 blend: BlendMode::Normal,
             }),

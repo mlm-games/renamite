@@ -250,7 +250,9 @@ fn sprite_sheet_splits_into_frames() {
     };
     let document = trace(&rgba, 8, 4, &options);
     assert_eq!(items(&document, 0.0).len(), 4);
+    assert_eq!(items(&document, 0.5).len(), 4);
     assert_eq!(items(&document, 1.0).len(), 4);
+    assert_eq!(items(&document, 1.5).len(), 4);
     assert_eq!(
         document.main_composition().unwrap().rate,
         FrameRate { num: 8, den: 1 }

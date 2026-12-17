@@ -2266,7 +2266,7 @@ fn eval_group(
                 );
             }
             NodeKind::Layer(lp) => {
-                if frame < lp.in_frame.0 as f64 || frame > lp.out_frame.0 as f64 {
+                if frame < lp.in_frame.0 as f64 || frame >= lp.out_frame.0 as f64 {
                     continue;
                 }
                 let stretch = if lp.time_stretch.is_finite() && lp.time_stretch > 0.0 {
@@ -2431,7 +2431,7 @@ fn eval_group(
                 }
                 let source_frame = match &source.kind {
                     NodeKind::Layer(layer) => {
-                        if frame < layer.in_frame.0 as f64 || frame > layer.out_frame.0 as f64 {
+                        if frame < layer.in_frame.0 as f64 || frame >= layer.out_frame.0 as f64 {
                             continue;
                         }
                         let stretch = if layer.time_stretch.is_finite() && layer.time_stretch > 0.0
