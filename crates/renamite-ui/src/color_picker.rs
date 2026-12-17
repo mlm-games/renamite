@@ -174,8 +174,12 @@ fn sv_square(
             })
             .on_pointer_leave({
                 let state = state.clone();
+                let on_commit = on_commit.clone();
                 move |_pe: PointerEvent| {
-                    state.borrow_mut().dragging_sv = false;
+                    if state.borrow_mut().dragging_sv {
+                        state.borrow_mut().dragging_sv = false;
+                        on_commit(state.borrow().color());
+                    }
                 }
             }),
         move |scope| {
@@ -315,8 +319,12 @@ fn hue_strip(
             })
             .on_pointer_leave({
                 let state = state.clone();
+                let on_commit = on_commit.clone();
                 move |_pe: PointerEvent| {
-                    state.borrow_mut().dragging_hue = false;
+                    if state.borrow_mut().dragging_hue {
+                        state.borrow_mut().dragging_hue = false;
+                        on_commit(state.borrow().color());
+                    }
                 }
             }),
         move |scope| {
@@ -426,8 +434,12 @@ fn alpha_strip(
             })
             .on_pointer_leave({
                 let state = state.clone();
+                let on_commit = on_commit.clone();
                 move |_pe: PointerEvent| {
-                    state.borrow_mut().dragging_alpha = false;
+                    if state.borrow_mut().dragging_alpha {
+                        state.borrow_mut().dragging_alpha = false;
+                        on_commit(state.borrow().color());
+                    }
                 }
             }),
         move |scope| {
