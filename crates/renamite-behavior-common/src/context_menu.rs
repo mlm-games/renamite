@@ -930,7 +930,8 @@ mod tests {
         let a = attach(&mut doc, Parent::Node(group), "A", NodeKind::Group);
         let b = attach(&mut doc, Parent::Node(group), "B", NodeKind::Group);
         let paint = StylePaint::solid(renamite_model::Color::BLACK);
-        let ctx = context(&doc, &[group], &paint, main);
+        let selection = [group];
+        let ctx = context(&doc, &selection, &paint, main);
         assert_eq!(moves(&ungroup(&ctx)), vec![(a, 0), (b, 1)]);
     }
 
@@ -942,7 +943,8 @@ mod tests {
         let child = attach(&mut doc, Parent::Node(group), "A", NodeKind::Group);
         doc.nodes[group].transform.position = Animated::new(DVec2::new(10.0, 20.0));
         let paint = StylePaint::solid(renamite_model::Color::BLACK);
-        let ctx = context(&doc, &[group], &paint, main);
+        let selection = [group];
+        let ctx = context(&doc, &selection, &paint, main);
         let outputs = ungroup(&ctx);
         let baked = commands(&outputs)
             .into_iter()
