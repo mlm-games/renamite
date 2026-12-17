@@ -561,7 +561,35 @@ mod tests {
         );
     }
 
-    fn parented_layers(parent_sr: u64, parent_ip: u64, child_ip: u64) -> serde_json::Value {
+    fn parented_layers(
+        parent_sr: u64,
+        parent_ip: u64,
+        child_ip: u64,
+        parent_animated: bool,
+        child_animated: bool,
+    ) -> serde_json::Value {
+        let parent_position = if parent_animated {
+            serde_json::json!({
+                "a": 1,
+                "k": [
+                    {"t": 0, "s": [0, 0, 0], "e": [100, 0, 0]},
+                    {"t": 60, "s": [100, 0, 0]}
+                ]
+            })
+        } else {
+            serde_json::json!({"a": 0, "k": [50, 0, 0]})
+        };
+        let child_position = if child_animated {
+            serde_json::json!({
+                "a": 1,
+                "k": [
+                    {"t": 0, "s": [0, 0, 0], "e": [10, 0, 0]},
+                    {"t": 60, "s": [10, 0, 0]}
+                ]
+            })
+        } else {
+            serde_json::json!({"a": 0, "k": [10, 0, 0]})
+        };
         serde_json::json!({
             "v": "5.7.0",
             "fr": 30,
@@ -573,21 +601,13 @@ mod tests {
                 {
                     "ty": 4, "ind": 1, "nm": "parent", "ip": parent_ip, "op": 60,
                     "st": 0, "sr": parent_sr,
-                    "ks": {
-                        "p": {
-                            "a": 1,
-                            "k": [
-                                {"t": 0, "s": [0, 0, 0], "e": [100, 0, 0]},
-                                {"t": 60, "s": [100, 0, 0]}
-                            ]
-                        }
-                    },
+                    "ks": {"p": parent_position},
                     "shapes": []
                 },
                 {
                     "ty": 4, "ind": 2, "parent": 1, "nm": "child", "ip": child_ip, "op": 60,
                     "st": 0, "sr": 1,
-                    "ks": {"p": {"a": 0, "k": [10, 0, 0]}},
+                    "ks": {"p": child_position},
                     "shapes": []
                 }
             ]
@@ -596,7 +616,7 @@ mod tests {
 
     #[test]
     fn time_stretched_parent_chain_warns() {
-        let report = import_with_report(&parented_layers(2, 0, 0)).unwrap();
+        let report = import_with_report(&parented_layers(2, 0, 0, true, false)).unwrap();
         assert!(
             report
                 .warnings
@@ -608,8 +628,21 @@ mod tests {
     }
 
     #[test]
+    fn static_parent_with_animated_child_does_not_warn() {
+        let report = import_with_report(&parented_layers(2, 0, 0, false, true)).unwrap();
+        assert!(
+            !report
+                .warnings
+                .iter()
+                .any(|w| w.message.contains("time stretch")),
+            "unexpected time stretch warning: {:?}",
+            report.warnings
+        );
+    }
+
+    #[test]
     fn same_time_mapping_parent_does_not_warn() {
-        let report = import_with_report(&parented_layers(1, 10, 0)).unwrap();
+        let report = import_with_report(&parented_layers(1, 10, 0, true, false)).unwrap();
         assert!(
             !report
                 .warnings

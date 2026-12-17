@@ -478,13 +478,12 @@ impl Importer {
                 continue;
             };
             let own_mapping = layer_time_mapping(&layers[index]);
-            let own_animated = lottie_transform_is_animated(layers[index].get("ks"));
             let mut warned = false;
             let mut seen = HashSet::new();
             seen.insert(index);
             while seen.insert(current) {
                 let ancestor_animated = lottie_transform_is_animated(layers[current].get("ks"));
-                if (own_animated || ancestor_animated)
+                if ancestor_animated
                     && !time_mappings_match(own_mapping, layer_time_mapping(&layers[current]))
                     && !warned
                 {
@@ -1450,15 +1449,31 @@ fn time_mappings_match(a: (f64, f64), b: (f64, f64)) -> bool {
     (a.1 == 1.0 && b.1 == 1.0) || (a.0 == b.0 && a.1 == b.1)
 }
 
-/// True when any property under a Lottie `ks` object carries keyframes.
+/// True when any transform property under a Lottie `ks` object carries
+/// keyframes. Opacity (`o`) is excluded: it is not part of the transform and is
+/// imported separately. A split-dimension position (`{ "s": true, "x": …,
+/// "y": … }`) has no `a` of its own, so its axes are checked too.
 fn lottie_transform_is_animated(ks: Option<&Value>) -> bool {
     let Some(ks) = ks else {
         return false;
     };
-    ks.as_object().is_some_and(|object| {
-        object
-            .values()
-            .any(|prop| prop.get("a").and_then(Value::as_u64) == Some(1))
+    let Some(object) = ks.as_object() else {
+        return false;
+    };
+    ["a", "p", "s", "r", "sk", "sa"].iter().any(|name| {
+        let Some(prop) = object.get(*name) else {
+            return false;
+        };
+        if prop.get("a").and_then(Value::as_u64) == Some(1) {
+            return true;
+        }
+        prop.get("s").and_then(Value::as_bool) == Some(true)
+            && ["x", "y"].iter().any(|axis| {
+                prop.get(*axis)
+                    .and_then(|axis| axis.get("a"))
+                    .and_then(Value::as_u64)
+                    == Some(1)
+            })
     })
 }
 
