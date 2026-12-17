@@ -2118,6 +2118,14 @@ fn use_chain_ok(doc: &Document, use_id: NodeId, mut target: NodeId) -> bool {
 }
 
 #[allow(clippy::too_many_arguments)]
+/// One entry of the evaluator's active recursion chain: a Precomp or Use
+/// target already being evaluated is skipped, so cycles stay bounded.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EvalRef {
+    Comp(CompId),
+    Node(NodeId),
+}
+
 fn eval_group(
     doc: &Document,
     children: &[NodeId],
@@ -2131,7 +2139,7 @@ fn eval_group(
     scope_rect: kurbo::Rect,
     inherited_clips: &[u32],
     seed_paths: &[ShapeEntry],
-    precomp_stack: &mut Vec<CompId>,
+    visit_stack: &mut Vec<EvalRef>,
 ) {
     if depth >= MAX_DEPTH {
         return;
@@ -2263,7 +2271,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
-                    precomp_stack,
+                    visit_stack,
                 );
             }
             NodeKind::Layer(lp) => {
@@ -2291,7 +2299,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
-                    precomp_stack,
+                    visit_stack,
                 );
             }
             NodeKind::Image(image_node) => {
@@ -2390,11 +2398,11 @@ fn eval_group(
                 };
                 let cf = (frame - time_map.offset.0 as f64) / stretch;
                 if let Some(c) = doc.compositions.get(*comp) {
-                    if precomp_stack.contains(comp) {
+                    if visit_stack.contains(&EvalRef::Comp(*comp)) {
                         continue;
                     }
                     let pre_scope = kurbo::Rect::new(0.0, 0.0, c.size.0 as f64, c.size.1 as f64);
-                    precomp_stack.push(*comp);
+                    visit_stack.push(EvalRef::Comp(*comp));
                     eval_group(
                         doc,
                         &c.children,
@@ -2408,13 +2416,16 @@ fn eval_group(
                         pre_scope,
                         clips,
                         &[],
-                        precomp_stack,
+                        visit_stack,
                     );
-                    precomp_stack.pop();
+                    visit_stack.pop();
                 }
             }
             NodeKind::Use { target } => {
                 if !use_chain_ok(doc, id, *target) {
+                    continue;
+                }
+                if visit_stack.contains(&EvalRef::Node(*target)) {
                     continue;
                 }
                 let ntf = tf * affine_of(&sample_transform(n, id, frame, ov));
@@ -2472,6 +2483,7 @@ fn eval_group(
                 } else {
                     (ntf, node_op, blend)
                 };
+                visit_stack.push(EvalRef::Node(*target));
                 eval_group(
                     doc,
                     &kids,
@@ -2485,8 +2497,9 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
-                    precomp_stack,
+                    visit_stack,
                 );
+                visit_stack.pop();
             }
             NodeKind::Style(st) => {
                 emit_style(st, id, frame, ov, tf, &paths, node_op, blend, clips, scene)
@@ -2507,7 +2520,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &[],
-                    precomp_stack,
+                    visit_stack,
                 );
             }
             NodeKind::Shape(_) | NodeKind::Text(_) if !n.children.is_empty() => {
@@ -2538,7 +2551,7 @@ fn eval_group(
                     scope_rect,
                     clips,
                     &seeds,
-                    precomp_stack,
+                    visit_stack,
                 );
             }
             _ => {}

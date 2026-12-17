@@ -232,7 +232,9 @@ pub fn discard_save(session: &SessionRef) {
 #[cfg(any(target_os = "android", target_arch = "wasm32"))]
 pub fn discard_save(session: &SessionRef) {
     session.borrow().confirm_dialog.dismiss();
-    save_document(session);
+    if !save_document(session) {
+        session.borrow_mut().clear_pending_intent();
+    }
 }
 
 /// Guard "Discard" button: drop unsaved changes and run the deferred intent.

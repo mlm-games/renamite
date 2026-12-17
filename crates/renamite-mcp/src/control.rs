@@ -34,16 +34,19 @@ pub struct ControlChannel {
 
 impl ControlChannel {
     /// Listen on `addr` (`127.0.0.1:7979`) until the process exits. Requests
-    /// are queued for the UI thread; the reply is written from there.
-    pub fn spawn(addr: &str) -> std::io::Result<Self> {
+    /// are queued for the UI thread and `wake` schedules the frame that drains
+    /// them; the reply is written from there.
+    pub fn spawn(addr: &str, wake: impl Fn() + Send + Sync + 'static) -> std::io::Result<Self> {
         let channel = Self::default();
         let listener = TcpListener::bind(addr)?;
         let queue = channel.queue.clone();
+        let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(wake);
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let Ok(stream) = stream else { continue };
                 let queue = queue.clone();
-                std::thread::spawn(move || serve_connection(stream, queue));
+                let wake = wake.clone();
+                std::thread::spawn(move || serve_connection(stream, queue, wake));
             }
         });
         Ok(channel)
@@ -59,7 +62,11 @@ impl ControlChannel {
     }
 }
 
-fn serve_connection(stream: std::net::TcpStream, queue: Arc<Mutex<VecDeque<ControlCall>>>) {
+fn serve_connection(
+    stream: std::net::TcpStream,
+    queue: Arc<Mutex<VecDeque<ControlCall>>>,
+    wake: Arc<dyn Fn() + Send + Sync>,
+) {
     let peer = stream.peer_addr().ok();
     let mut writer = stream;
     let reader = match writer.try_clone() {
@@ -98,6 +105,7 @@ fn serve_connection(stream: std::net::TcpStream, queue: Arc<Mutex<VecDeque<Contr
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .push_back(call);
+        wake();
         // The reply rides back from the UI thread through the channel.
         match reply_rx.recv() {
             Ok(reply) => {

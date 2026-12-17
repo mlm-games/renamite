@@ -252,24 +252,50 @@ impl Session {
         }
     }
 
-    /// Move the playhead to `frame`. `Player::scrub` leaves machine mode, which
-    /// would orphan the inputs a rig's transitions gate on, so a machine is
-    /// re-armed on the first seek and only ticked afterwards: re-arming mid
-    /// session would reset the inputs the caller just set.
+    /// Move the playhead to `frame`, clamped to the composition range.
+    /// Machine mode is kept because `Player::scrub` would leave it and orphan
+    /// the inputs a rig's transitions gate on: a backward seek replays from the
+    /// range start with the inputs restored, and forward seeks tick at most one
+    /// frame at a time so the machine state follows the playhead.
     fn seek(&mut self, frame: f64) {
+        let frame = if frame.is_finite() { frame } else { 0.0 };
+        let range = self
+            .file
+            .document
+            .main_composition()
+            .map(|composition| composition.range)
+            .unwrap_or((renamite_animation::Frame(0), renamite_animation::Frame(0)));
+        let start = range.0.0 as f64;
+        let end = (range.1.0 as f64).max(start);
+        let target = frame.clamp(start, end);
+        let Some(machine) = self.file.start_machine else {
+            self.player.scrub(&self.file, target);
+            return;
+        };
+        if target < self.player.head() || self.player.active_machine_states().is_none() {
+            // Replaying from the range start is the only way to seek backwards;
+            // keep the inputs the caller already set on the fresh instance.
+            let inputs = self
+                .player
+                .machine_inputs()
+                .map(|inputs| inputs.to_vec())
+                .unwrap_or_default();
+            self.player.scrub(&self.file, start);
+            self.player.play_machine(&self.file, machine);
+            self.player.apply_machine_inputs(&inputs);
+        }
         let rate = self.player.rate();
-        let step = 1.0 / (rate.num as f64 / rate.den as f64).max(1.0);
-        if let Some(machine) = self.file.start_machine {
-            if self.player.active_machine_states().is_none() {
-                self.player.play_machine(machine);
+        let fps = (rate.num as f64 / rate.den.max(1) as f64).max(1.0);
+        let cap = ((range.1.0 - range.0.0).max(1) as usize).saturating_add(2);
+        let mut ticks = 0;
+        while self.player.head() < target && ticks < cap {
+            let before = self.player.head();
+            let step = (target - before).min(1.0);
+            self.player.tick(step / fps);
+            ticks += 1;
+            if self.player.head() <= before {
+                break;
             }
-            let mut ticks = 0;
-            while (self.player.head() < frame || ticks == 0) && ticks < 100_000 {
-                self.player.tick(step);
-                ticks += 1;
-            }
-        } else {
-            self.player.scrub(frame);
         }
     }
 

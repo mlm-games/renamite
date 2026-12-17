@@ -11,7 +11,7 @@ const ANDROID_PACKAGE: &str = "org.mlm.renamite";
 pub fn desktop_main() -> anyhow::Result<()> {
     let control = match control_addr() {
         Some(addr) => Some(
-            renamite_mcp::ControlChannel::spawn(&addr)
+            renamite_mcp::ControlChannel::spawn(&addr, repose_platform::wake_event_loop)
                 .map_err(|error| anyhow::anyhow!("control channel {addr}: {error}"))?,
         ),
         None => None,
@@ -63,9 +63,10 @@ fn drain_control(
             &call.method,
             &call.params,
         );
-        borrowed.revision = borrowed.revision.wrapping_add(1);
         let _ = call.reply.send(reply);
     }
+    borrowed.bump();
+    borrowed.sync_image_assets();
 }
 
 #[cfg(target_arch = "wasm32")]

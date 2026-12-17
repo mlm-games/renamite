@@ -126,6 +126,16 @@ pub fn input_is_referenced(machine: &Machine, input: usize) -> bool {
             ) {
                 return true;
             }
+            if matches!(
+                state.kind,
+                StateKind::Blend2D {
+                    input_x,
+                    input_y,
+                    ..
+                } if input_x == input || input_y == input
+            ) {
+                return true;
+            }
 
             if state.transitions.iter().any(|transition| {
                 transition
@@ -172,6 +182,18 @@ pub fn remove_input(machine: &mut Machine, input: usize) -> Result<InputDef> {
                 && *blend_input > input
             {
                 *blend_input -= 1;
+            }
+
+            if let StateKind::Blend2D {
+                input_x, input_y, ..
+            } = &mut state.kind
+            {
+                if *input_x > input {
+                    *input_x -= 1;
+                }
+                if *input_y > input {
+                    *input_y -= 1;
+                }
             }
 
             remap_transition_inputs(&mut state.transitions, input);
@@ -814,8 +836,15 @@ pub fn set_state_kind(
         .states
         .get_mut(state)
         .ok_or(MachineEditError::OutOfRange)?;
-    if let StateKind::Blend1D { input, .. } = &kind {
-        match machine.inputs.get(*input) {
+    let blend_inputs: Vec<usize> = match &kind {
+        StateKind::Blend1D { input, .. } => vec![*input],
+        StateKind::Blend2D {
+            input_x, input_y, ..
+        } => vec![*input_x, *input_y],
+        _ => Vec::new(),
+    };
+    for blend_input in blend_inputs {
+        match machine.inputs.get(blend_input) {
             Some(def) if matches!(def.kind, InputKind::Number { .. }) => {}
             Some(_) => return Err(MachineEditError::InputTypeMismatch),
             None => return Err(MachineEditError::OutOfRange),

@@ -528,7 +528,17 @@ fn discard_dialog(session: SessionRef) -> View {
         )),
     ));
 
-    Dialog(state, Modifier::new(), DialogProperties::default(), content)
+    let dismiss_session = session.clone();
+    let dismiss_state = state.clone();
+    let properties = DialogProperties {
+        on_dismiss_request: Some(Rc::new(move || {
+            dismiss_session.borrow_mut().clear_pending_intent();
+            dismiss_state.dismiss();
+        })),
+        ..DialogProperties::default()
+    };
+
+    Dialog(state, Modifier::new(), properties, content)
 }
 
 fn ExpandedWorkspace(session: SessionRef) -> View {

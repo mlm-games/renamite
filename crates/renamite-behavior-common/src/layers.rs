@@ -52,7 +52,16 @@ pub fn flatten_layers(
     let Some(c) = doc.compositions.get(comp) else {
         return out;
     };
-    walk(doc, Parent::Comp(comp), &c.children, 0, expanded, &mut out);
+    let mut visited = std::collections::HashSet::new();
+    walk(
+        doc,
+        Parent::Comp(comp),
+        &c.children,
+        0,
+        expanded,
+        &mut out,
+        &mut visited,
+    );
     out
 }
 
@@ -63,9 +72,13 @@ fn walk(
     depth: usize,
     expanded: &std::collections::HashSet<NodeId>,
     out: &mut Vec<LayerRow>,
+    visited: &mut std::collections::HashSet<NodeId>,
 ) {
     for (sibling_index, &id) in children.iter().enumerate() {
         let Some(n) = doc.nodes.get(id) else { continue };
+        if !visited.insert(id) {
+            continue;
+        }
         let kind = LayerKind::from_node(&n.kind);
         out.push(LayerRow {
             id,
@@ -79,7 +92,15 @@ fn walk(
             parent,
         });
         if is_expandable(kind, !n.children.is_empty()) && expanded.contains(&id) {
-            walk(doc, Parent::Node(id), &n.children, depth + 1, expanded, out);
+            walk(
+                doc,
+                Parent::Node(id),
+                &n.children,
+                depth + 1,
+                expanded,
+                out,
+                visited,
+            );
         }
     }
 }

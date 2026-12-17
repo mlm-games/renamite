@@ -126,11 +126,15 @@ pub fn node_ids(file: &RenFile) -> Vec<NodeId> {
     let Some(comp) = file.document.compositions.get(file.document.main) else {
         return ids;
     };
+    let mut seen = std::collections::HashSet::new();
     let mut pending: Vec<NodeId> = comp.children.iter().rev().copied().collect();
     while let Some(id) = pending.pop() {
         let Some(node) = file.document.nodes.get(id) else {
             continue;
         };
+        if !seen.insert(id) {
+            continue;
+        }
         for child in node.children.iter().rev() {
             pending.push(*child);
         }
