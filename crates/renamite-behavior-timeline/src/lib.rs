@@ -581,7 +581,7 @@ impl TimelineKeyframeBehavior {
         let mut placed: Vec<KeyRef> = Vec::new();
         for (r, k) in entries {
             let frame = Frame(r.frame.0 + delta);
-            if frame < ctx.range.0 || frame > ctx.range.1 {
+            if frame < ctx.range.0 || frame >= ctx.range.1 {
                 continue;
             }
             let dest = KeyRef {

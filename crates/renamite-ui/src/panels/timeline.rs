@@ -908,7 +908,7 @@ fn TimelineCanvas(session: SessionRef) -> View {
             let step = tick_step.max(1) as i64;
             let px = crate::session::dp_px;
             let mut frame = range.0.0.max(vis0 - (vis0 - range.0.0).rem_euclid(step));
-            while frame <= range.1.0.min(vis1) {
+            while frame < range.1.0.min(vis1) {
                 let x = layout.frame_to_x(frame as f64) as f32;
                 let major = frame % (label_step as i64) == 0;
                 let tick_h = if major {
