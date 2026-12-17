@@ -62,7 +62,11 @@ fn json_diff(a: &serde_json::Value, b: &serde_json::Value, path: &str, out: &mut
 fn json_abbr(v: &serde_json::Value) -> String {
     let s = v.to_string();
     if s.len() > 160 {
-        format!("{}…", &s[..160])
+        let mut end = 160;
+        while !s.is_char_boundary(end) {
+            end -= 1;
+        }
+        format!("{}…", &s[..end])
     } else {
         s
     }
@@ -370,5 +374,18 @@ pub mod timeline_fixture {
                     .unwrap_or_default(),
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::json_abbr;
+
+    #[test]
+    fn abbreviation_stops_at_a_char_boundary() {
+        let value = serde_json::json!({ "name": "é".repeat(100) });
+        let abbreviated = json_abbr(&value);
+        assert!(abbreviated.ends_with('…'));
+        assert!(abbreviated.len() <= 163);
     }
 }
