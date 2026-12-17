@@ -269,7 +269,7 @@ impl Session {
         let end = (range.1.0 as f64).max(start);
         let target = frame.clamp(start, end);
         let Some(machine) = self.file.start_machine else {
-            self.player.scrub(&self.file, target);
+            self.player.scrub(target);
             return;
         };
         if target < self.player.head() || self.player.active_machine_states().is_none() {
