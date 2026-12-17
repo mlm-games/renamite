@@ -870,3 +870,112 @@ fn create_text(ctx: &MenuContext, pos: DVec2, paint: StylePaint) -> Vec<ToolOutp
         ToolOutput::SwitchTool(ToolId::Select),
     ]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn attach(doc: &mut Document, parent: Parent, name: &str, kind: NodeKind) -> NodeId {
+        let id = doc.create_node(Node::new(name, kind));
+        let index = match parent {
+            Parent::Comp(c) => doc.compositions[c].children.len(),
+            Parent::Node(n) => doc.nodes[n].children.len(),
+        };
+        doc.attach(id, parent, index).unwrap();
+        id
+    }
+
+    fn commands(outputs: &[ToolOutput]) -> Vec<&EditorCommand> {
+        outputs
+            .iter()
+            .filter_map(|output| match output {
+                ToolOutput::Commands(commands) => Some(commands.iter()),
+                _ => None,
+            })
+            .flatten()
+            .collect()
+    }
+
+    fn moves(outputs: &[ToolOutput]) -> Vec<(NodeId, usize)> {
+        commands(outputs)
+            .into_iter()
+            .filter_map(|command| match command {
+                EditorCommand::MoveNode { id, index, .. } => Some((*id, *index)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn context<'a>(
+        doc: &'a Document,
+        selection: &'a [NodeId],
+        paint: &'a StylePaint,
+        main: CompId,
+    ) -> MenuContext<'a> {
+        MenuContext {
+            doc,
+            selection,
+            comp: main,
+            world_pos: None,
+            has_clipboard: false,
+            current_paint: paint,
+        }
+    }
+
+    #[test]
+    fn ungroup_keeps_child_order() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        let group = attach(&mut doc, Parent::Comp(main), "Group", NodeKind::Group);
+        let a = attach(&mut doc, Parent::Node(group), "A", NodeKind::Group);
+        let b = attach(&mut doc, Parent::Node(group), "B", NodeKind::Group);
+        let paint = StylePaint::solid(renamite_model::Color::BLACK);
+        let ctx = context(&doc, &[group], &paint, main);
+        assert_eq!(moves(&ungroup(&ctx)), vec![(a, 0), (b, 1)]);
+    }
+
+    #[test]
+    fn ungroup_bakes_group_transform() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        let group = attach(&mut doc, Parent::Comp(main), "Group", NodeKind::Group);
+        let child = attach(&mut doc, Parent::Node(group), "A", NodeKind::Group);
+        doc.nodes[group].transform.position = Animated::new(DVec2::new(10.0, 20.0));
+        let paint = StylePaint::solid(renamite_model::Color::BLACK);
+        let ctx = context(&doc, &[group], &paint, main);
+        let outputs = ungroup(&ctx);
+        let baked = commands(&outputs)
+            .into_iter()
+            .find_map(|command| match command {
+                EditorCommand::SetNodeTransform { id, transform } if *id == child => {
+                    Some(transform)
+                }
+                _ => None,
+            })
+            .expect("child transform baked");
+        assert_eq!(baked.position.value_at(0.0), DVec2::new(10.0, 20.0));
+    }
+
+    #[test]
+    fn reorder_front_tracks_shifting_indices() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        let ids: Vec<NodeId> = (0..4)
+            .map(|i| {
+                attach(
+                    &mut doc,
+                    Parent::Comp(main),
+                    &format!("n{i}"),
+                    NodeKind::Group,
+                )
+            })
+            .collect();
+        let selection = [ids[2], ids[1]];
+        let paint = StylePaint::solid(renamite_model::Color::BLACK);
+        let ctx = context(&doc, &selection, &paint, main);
+        assert_eq!(
+            moves(&reorder(&ctx, Reorder::Front)),
+            vec![(ids[1], 0), (ids[2], 1)]
+        );
+    }
+}
