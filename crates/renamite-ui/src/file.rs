@@ -607,18 +607,19 @@ pub fn export_svg(session: &SessionRef) {
 
 #[cfg(any(target_os = "android", target_arch = "wasm32"))]
 pub fn export_svg(session: &SessionRef) {
-    let svg = {
+    let exported = {
         let borrowed = session.borrow();
-        match renamite_io_svg::export_with_report(
+        renamite_io_svg::export_with_report(
             &borrowed.file.document,
             borrowed.file.document.main,
             borrowed.playback.head,
-        ) {
-            Ok(report) => report.value,
-            Err(e) => {
-                report_error(session, e);
-                return;
-            }
+        )
+    };
+    let svg = match exported {
+        Ok(report) => report.value,
+        Err(e) => {
+            report_error(session, e);
+            return;
         }
     };
     let ops = { session.borrow().file_ops.clone() };
@@ -977,25 +978,22 @@ fn panic_payload(panic: &(dyn std::any::Any + Send)) -> String {
 /// picker.
 pub fn export_png(session: &SessionRef) {
     const STALE_SECS: u64 = 20;
-    {
+    let (exporting, since) = {
         let s = session.borrow();
-        if s.exporting_png {
-            let since = *exporting_since().lock_sync();
-            if let Some(t) = since {
-                if t.elapsed().as_secs() < STALE_SECS {
-                    set_status(session, "PNG export already in progress");
-                    return;
-                }
+        (s.exporting_png, *exporting_since().lock_sync())
+    };
+    if exporting {
+        match since {
+            Some(t) if t.elapsed().as_secs() >= STALE_SECS => {
                 eprintln!("PNG export guard stale (>{STALE_SECS}s), resetting");
-            } else {
+                session.borrow_mut().exporting_png = false;
+                *exporting_since().lock_sync() = None;
+            }
+            _ => {
                 set_status(session, "PNG export already in progress");
                 return;
             }
         }
-    }
-    if session.borrow().exporting_png {
-        session.borrow_mut().exporting_png = false;
-        *exporting_since().lock_sync() = None;
     }
     let suggested = format!("{}.png", document_stem(session));
     let (scene, (w, h), document) = match prepare_export(session) {
