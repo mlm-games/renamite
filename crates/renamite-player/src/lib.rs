@@ -556,6 +556,12 @@ impl Player {
     pub fn active_machine_states(&self) -> Option<Vec<usize>> {
         self.engine.active_machine_states()
     }
+    pub fn machine_inputs(&self) -> Option<&[InputValue]> {
+        self.engine.machine_inputs()
+    }
+    pub fn apply_machine_inputs(&mut self, inputs: &[InputValue]) {
+        self.engine.apply_machine_inputs(inputs);
+    }
 
     /// Pixel size of the active composition's artboard.
     pub fn artboard_size(&self) -> (u32, u32) {

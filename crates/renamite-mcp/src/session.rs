@@ -280,8 +280,8 @@ impl Session {
                 .machine_inputs()
                 .map(|inputs| inputs.to_vec())
                 .unwrap_or_default();
-            self.player.scrub(&self.file, start);
-            self.player.play_machine(&self.file, machine);
+            self.player.scrub(start);
+            self.player.play_machine(machine);
             self.player.apply_machine_inputs(&inputs);
         }
         let rate = self.player.rate();
