@@ -527,3 +527,22 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod cycle_tests {
+    use super::*;
+    use renamite_model::{Node, NodeKind, Parent};
+
+    #[test]
+    fn cyclic_node_tree_is_rejected() {
+        let mut document = renamite_model::Document::empty();
+        let main = document.main;
+        let a = document.create_node(Node::new("a", NodeKind::Group));
+        let b = document.create_node(Node::new("b", NodeKind::Group));
+        document.attach(a, Parent::Comp(main), 0).unwrap();
+        document.attach(b, Parent::Node(a), 0).unwrap();
+        document.nodes[b].children.push(a);
+        let text = save(&RenFile::new(document, "cycle")).unwrap();
+        assert!(open(&text).is_err());
+    }
+}

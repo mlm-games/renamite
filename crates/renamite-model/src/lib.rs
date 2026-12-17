@@ -5645,3 +5645,29 @@ mod prop_path_compat_tests {
         assert_eq!(back, p);
     }
 }
+
+#[cfg(test)]
+mod tree_cycle_tests {
+    use super::*;
+
+    #[test]
+    fn shared_child_is_not_a_cycle() {
+        let mut doc = Document::empty();
+        let a = doc.create_node(Node::new("a", NodeKind::Group));
+        let b = doc.create_node(Node::new("b", NodeKind::Group));
+        let shared = doc.create_node(Node::new("shared", NodeKind::Group));
+        doc.nodes[a].children.push(shared);
+        doc.nodes[b].children.push(shared);
+        assert!(!node_tree_has_cycle(&doc.nodes));
+    }
+
+    #[test]
+    fn ancestor_is_a_cycle() {
+        let mut doc = Document::empty();
+        let a = doc.create_node(Node::new("a", NodeKind::Group));
+        let b = doc.create_node(Node::new("b", NodeKind::Group));
+        doc.nodes[a].children.push(b);
+        doc.nodes[b].children.push(a);
+        assert!(node_tree_has_cycle(&doc.nodes));
+    }
+}
