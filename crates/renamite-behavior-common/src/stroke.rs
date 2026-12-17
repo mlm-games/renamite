@@ -232,3 +232,15 @@ pub fn cmd_seed_stroke_profile(doc: &Document, id: NodeId, preset: &str) -> Opti
         profile: Some(profile),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ui_profile_presets_exist() {
+        for preset in ["Taper In-Out", "Bulge"] {
+            assert!(width_profile_preset(preset).is_some(), "{preset}");
+        }
+    }
+}

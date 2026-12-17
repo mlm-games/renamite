@@ -525,6 +525,43 @@ mod tests {
     }
 
     #[test]
+    fn explicit_parent_ind_wins_over_synthetic() {
+        let json = serde_json::json!({
+            "v": "5.7.0",
+            "fr": 30,
+            "ip": 0,
+            "op": 60,
+            "w": 200,
+            "h": 200,
+            "layers": [
+                {
+                    "ty": 4, "nm": "no ind", "ip": 0, "op": 60, "st": 0, "sr": 1,
+                    "ks": {"p": {"a": 0, "k": [1000, 0, 0]}},
+                    "shapes": []
+                },
+                {
+                    "ty": 4, "ind": 1.0, "nm": "real 1", "ip": 0, "op": 60, "st": 0, "sr": 1,
+                    "ks": {"p": {"a": 0, "k": [100, 0, 0]}},
+                    "shapes": []
+                },
+                {
+                    "ty": 4, "ind": 3.0, "parent": 1.0, "nm": "child", "ip": 0, "op": 60,
+                    "st": 0, "sr": 1,
+                    "ks": {"p": {"a": 0, "k": [10, 0, 0]}},
+                    "shapes": []
+                }
+            ]
+        });
+        let doc = import(&json).unwrap();
+        let comp = &doc.compositions[doc.main];
+        let child = comp.children[2];
+        assert_eq!(
+            doc.nodes[child].transform.position.base,
+            DVec2::new(110.0, 0.0)
+        );
+    }
+
+    #[test]
     fn layer_parent_transform_is_baked() {
         let json = serde_json::json!({
             "v": "5.7.0",
