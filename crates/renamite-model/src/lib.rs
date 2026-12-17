@@ -270,6 +270,7 @@ pub enum NodeKind {
 pub struct LayerProps {
     #[serde(default)]
     pub in_frame: Frame,
+    /// Exclusive end of the visible window, `[in_frame, out_frame)`.
     #[serde(default = "default_out_frame")]
     pub out_frame: Frame,
     #[serde(default = "default_time_stretch")]

@@ -2279,6 +2279,7 @@ impl Session {
         let file = match file {
             Ok(file) => file,
             Err(error) => {
+                self.recovery_available = false;
                 self.status = Some(format!("Recovery failed: {error}"));
                 self.repaint();
                 return;
