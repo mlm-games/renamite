@@ -407,6 +407,7 @@ impl Importer {
         layers: &[Value],
         path: &str,
     ) -> Result<(), LottieError> {
+        let mut imported: Vec<Option<NodeId>> = Vec::with_capacity(layers.len());
         for (index, layer) in layers.iter().enumerate() {
             let layer_path = format!("{path}/{index}");
             let layer_type = layer.get("ty").and_then(Value::as_u64).unwrap_or(u64::MAX);
@@ -422,11 +423,60 @@ impl Importer {
                     None
                 }
             };
-            if let Some(tree) = tree {
-                self.attach_tree(tree, Parent::Comp(comp));
-            }
+            imported.push(tree.map(|tree| self.attach_tree(tree, Parent::Comp(comp))));
         }
+        self.bake_layer_parents(layers, &imported);
         Ok(())
+    }
+
+    /// Lottie parenting inherits only the transform, not opacity, masks or the
+    /// in/out window, so each ancestor chain is composed into the layer's own
+    /// transform instead of nesting the layers.
+    fn bake_layer_parents(&mut self, layers: &[Value], imported: &[Option<NodeId>]) {
+        if layers.len() != imported.len() {
+            return;
+        }
+        let mut by_ind: HashMap<u64, usize> = HashMap::new();
+        for (index, layer) in layers.iter().enumerate() {
+            let ind = layer
+                .get("ind")
+                .and_then(Value::as_u64)
+                .unwrap_or(index as u64 + 1);
+            by_ind.entry(ind).or_insert(index);
+        }
+        let parents: Vec<Option<usize>> = layers
+            .iter()
+            .map(|layer| {
+                layer
+                    .get("parent")
+                    .and_then(Value::as_u64)
+                    .and_then(|ind| by_ind.get(&ind).copied())
+            })
+            .collect();
+        let originals: Vec<Option<AnimatedTransform>> = imported
+            .iter()
+            .map(|id| id.map(|id| self.document.nodes[id].transform.clone()))
+            .collect();
+        for (index, id) in imported.iter().enumerate() {
+            let (Some(id), Some(mut current)) = (*id, parents[index]) else {
+                continue;
+            };
+            let Some(mut transform) = originals[index].clone() else {
+                continue;
+            };
+            let mut seen = HashSet::new();
+            seen.insert(index);
+            while seen.insert(current) {
+                if let Some(Some(ancestor)) = originals.get(current) {
+                    transform = ancestor.compose_parent(&transform);
+                }
+                match parents[current] {
+                    Some(next) => current = next,
+                    None => break,
+                }
+            }
+            self.document.nodes[id].transform = transform;
+        }
     }
 
     fn import_shape_layer(

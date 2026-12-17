@@ -523,4 +523,41 @@ mod tests {
         let imported = import(&report.value).unwrap();
         assert_eq!(count_imported_paths(&imported), 2);
     }
+
+    #[test]
+    fn layer_parent_transform_is_baked() {
+        let json = serde_json::json!({
+            "v": "5.7.0",
+            "fr": 30,
+            "ip": 0,
+            "op": 60,
+            "w": 200,
+            "h": 200,
+            "layers": [
+                {
+                    "ty": 4, "ind": 1, "nm": "parent", "ip": 0, "op": 60, "st": 0, "sr": 1,
+                    "ks": {"p": {"a": 0, "k": [100, 50, 0]}},
+                    "shapes": []
+                },
+                {
+                    "ty": 4, "ind": 2, "parent": 1, "nm": "child", "ip": 0, "op": 60,
+                    "st": 0, "sr": 1,
+                    "ks": {"p": {"a": 0, "k": [10, 20, 0]}},
+                    "shapes": []
+                }
+            ]
+        });
+        let doc = import(&json).unwrap();
+        let comp = &doc.compositions[doc.main];
+        let parent = comp.children[0];
+        let child = comp.children[1];
+        assert_eq!(
+            doc.nodes[parent].transform.position.base,
+            DVec2::new(100.0, 50.0)
+        );
+        assert_eq!(
+            doc.nodes[child].transform.position.base,
+            DVec2::new(110.0, 70.0)
+        );
+    }
 }
