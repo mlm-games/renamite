@@ -326,7 +326,7 @@ fn value_for(
         }
         (Some(Value::Angle(_)), serde_json::Value::Number(n)) => {
             let v = n.as_f64().ok_or_else(|| BuildError("value must be a number".into()))?;
-            Value::Angle(Angle(v.to_radians()))
+            Value::Angle(Angle(v))
         }
         (Some(Value::DVec2(_)), serde_json::Value::Array(a)) => {
             let x = a.first().and_then(serde_json::Value::as_f64).ok_or_else(|| {
