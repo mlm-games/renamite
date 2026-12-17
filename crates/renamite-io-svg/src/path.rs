@@ -110,8 +110,7 @@ pub fn affine_to_animated_transform(affine: Affine) -> Option<AnimatedTransform>
     let mut transform = AnimatedTransform::identity();
     transform.position = renamite_animation::Animated::new(glam::DVec2::new(e, f));
     transform.scale = renamite_animation::Animated::new(glam::DVec2::new(sx * 100.0, sy * 100.0));
-    transform.rotation =
-        renamite_animation::Animated::new(renamite_animation::Angle(rotation_deg.to_radians()));
+    transform.rotation = renamite_animation::Animated::new(renamite_animation::Angle(rotation_deg));
     transform.skew = renamite_animation::Animated::new(tan_phi.atan().to_degrees());
     Some(transform)
 }
@@ -191,4 +190,40 @@ pub fn matrix_attr(affine: Affine) -> String {
         fmt(f),
     );
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rebuilt(transform: &AnimatedTransform) -> Affine {
+        let sample = transform.sample(0.0);
+        Affine::translate((sample.position.x, sample.position.y))
+            * Affine::rotate(sample.rotation_deg.to_radians())
+            * Affine::skew(sample.skew.to_radians().tan(), 0.0)
+            * Affine::scale_non_uniform(sample.scale.x / 100.0, sample.scale.y / 100.0)
+    }
+
+    fn assert_affine_close(expected: Affine, actual: Affine) {
+        for (expected, actual) in expected.as_coeffs().iter().zip(actual.as_coeffs().iter()) {
+            assert!((expected - actual).abs() < 1e-9, "{expected} vs {actual}");
+        }
+    }
+
+    #[test]
+    fn rotation_is_stored_in_degrees() {
+        let transform = affine_to_animated_transform(Affine::rotate(std::f64::consts::FRAC_PI_2))
+            .expect("rotation decomposes");
+        assert!((transform.rotation.value_at(0.0).0 - 90.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn decomposed_transform_rebuilds_the_affine() {
+        let affine = Affine::rotate(0.5)
+            * Affine::skew(0.2, 0.0)
+            * Affine::scale_non_uniform(2.0, 0.5)
+            * Affine::translate((3.0, 4.0));
+        let transform = affine_to_animated_transform(affine).expect("affine decomposes");
+        assert_affine_close(affine, rebuilt(&transform));
+    }
 }
