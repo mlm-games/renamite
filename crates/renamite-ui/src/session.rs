@@ -1063,11 +1063,11 @@ impl Session {
         self.finalize_open_edit();
         let mut created = Vec::new();
         self.history.begin(label.to_owned());
-        for mut item in items {
+        for (pasted, mut item) in items.into_iter().enumerate() {
             nudge_tree(&mut item.tree, offset);
             if let Some(id) = self.history_apply(renamite_history::EditorCommand::InsertNode {
                 parent: renamite_model::Parent::Comp(self.file.document.main),
-                index: 0,
+                index: pasted,
                 tree: item.tree,
             }) {
                 created.push(id);

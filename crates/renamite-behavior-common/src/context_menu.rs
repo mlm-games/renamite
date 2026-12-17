@@ -562,49 +562,88 @@ fn mask_command<F: Fn(NodeId, bool) -> EditorCommand>(
 
 fn reorder(ctx: &MenuContext, how: Reorder) -> Vec<ToolOutput> {
     let mut cmds = SmallVec::new();
+    let mut parents: Vec<(Parent, Vec<NodeId>)> = Vec::new();
     for &id in ctx.selection {
-        let Some((parent, index)) = ctx.doc.locate(id) else {
+        let Some((parent, _)) = ctx.doc.locate(id) else {
             continue;
         };
-        let len = sibling_count(ctx.doc, parent);
-        // index 0 = top of stack / front.
+        match parents.iter_mut().find(|(known, _)| *known == parent) {
+            Some((_, ids)) => ids.push(id),
+            None => parents.push((parent, vec![id])),
+        }
+    }
+    for (parent, ids) in parents {
+        let mut order = children_of(ctx.doc, parent);
+        let original = order.clone();
+        let mut moves: Vec<(NodeId, usize)> = Vec::new();
+        // Every move shifts the indices after it, so simulate on `order`
+        // instead of reusing positions resolved from the document.
+        let mut sorted = ids.clone();
+        sorted.sort_by_key(|id| order.iter().position(|x| x == id).unwrap_or(usize::MAX));
         match how {
             Reorder::Front => {
-                if index != 0 {
-                    cmds.push(EditorCommand::MoveNode {
-                        id,
-                        new_parent: parent,
-                        index: 0,
-                    });
-                }
-            }
-            Reorder::Forward => {
-                if index > 0 {
-                    cmds.push(EditorCommand::MoveNode {
-                        id,
-                        new_parent: parent,
-                        index: index - 1,
-                    });
-                }
-            }
-            Reorder::Backward => {
-                if index + 1 < len {
-                    cmds.push(EditorCommand::MoveNode {
-                        id,
-                        new_parent: parent,
-                        index: index + 1,
-                    });
+                for slot in 0..sorted.len() {
+                    let id = sorted[slot];
+                    let Some(current) = order.iter().position(|x| *x == id) else {
+                        continue;
+                    };
+                    if current == slot {
+                        continue;
+                    }
+                    moves.push((id, slot));
+                    let node = order.remove(current);
+                    order.insert(slot, node);
                 }
             }
             Reorder::Back => {
-                if index + 1 < len {
-                    cmds.push(EditorCommand::MoveNode {
-                        id,
-                        new_parent: parent,
-                        index: len - 1,
-                    });
+                for id in sorted {
+                    let Some(current) = order.iter().position(|x| *x == id) else {
+                        continue;
+                    };
+                    let last = order.len() - 1;
+                    if current == last {
+                        continue;
+                    }
+                    moves.push((id, last));
+                    let node = order.remove(current);
+                    order.push(node);
                 }
             }
+            Reorder::Forward => {
+                for id in sorted {
+                    let Some(current) = order.iter().position(|x| *x == id) else {
+                        continue;
+                    };
+                    if current == 0 || ids.contains(&order[current - 1]) {
+                        continue;
+                    }
+                    moves.push((id, current - 1));
+                    order.swap(current - 1, current);
+                }
+            }
+            Reorder::Backward => {
+                for id in sorted.into_iter().rev() {
+                    let Some(current) = order.iter().position(|x| *x == id) else {
+                        continue;
+                    };
+                    if current + 1 >= order.len() || ids.contains(&order[current + 1]) {
+                        continue;
+                    }
+                    moves.push((id, current + 1));
+                    order.swap(current, current + 1);
+                }
+            }
+        }
+        if order != original {
+            cmds.extend(
+                moves
+                    .into_iter()
+                    .map(|(id, index)| EditorCommand::MoveNode {
+                        id,
+                        new_parent: parent,
+                        index,
+                    }),
+            );
         }
     }
     if cmds.is_empty() {
@@ -617,14 +656,18 @@ fn reorder(ctx: &MenuContext, how: Reorder) -> Vec<ToolOutput> {
     ]
 }
 
-fn sibling_count(doc: &Document, parent: Parent) -> usize {
+fn children_of(doc: &Document, parent: Parent) -> Vec<NodeId> {
     match parent {
         Parent::Comp(c) => doc
             .compositions
             .get(c)
-            .map(|c| c.children.len())
-            .unwrap_or(0),
-        Parent::Node(n) => doc.nodes.get(n).map(|n| n.children.len()).unwrap_or(0),
+            .map(|c| c.children.clone())
+            .unwrap_or_default(),
+        Parent::Node(n) => doc
+            .nodes
+            .get(n)
+            .map(|n| n.children.clone())
+            .unwrap_or_default(),
     }
 }
 
@@ -693,7 +736,7 @@ fn ungroup(ctx: &MenuContext) -> Vec<ToolOutput> {
     }
     let mut cmds = SmallVec::new();
     let group_transform = group.transform.clone();
-    for k in kids {
+    for (offset, k) in kids.into_iter().enumerate() {
         if let Some(kid) = ctx.doc.nodes.get(k)
             && node_supports_transform(&kid.kind)
         {
@@ -708,7 +751,7 @@ fn ungroup(ctx: &MenuContext) -> Vec<ToolOutput> {
         cmds.push(EditorCommand::MoveNode {
             id: k,
             new_parent: g_parent,
-            index: g_index,
+            index: g_index + offset,
         });
     }
     cmds.push(EditorCommand::RemoveNode { id });
