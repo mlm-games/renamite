@@ -180,6 +180,7 @@ pub fn FileMenu(session: SessionRef) -> View {
             on_click: action,
             enabled: true,
             selected: false,
+            role: None,
         })
     };
 
