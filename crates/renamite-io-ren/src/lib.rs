@@ -71,16 +71,17 @@ impl RenFile {
     /// Repair invariants after parsing (legacy files predate order vecs).
     pub fn normalize(&mut self) {
         self.document.normalize_assets();
-        self.clip_order.retain(|id| self.clips.contains_key(*id));
-        let seen: HashSet<_> = self.clip_order.iter().copied().collect();
+        let mut seen = HashSet::new();
+        self.clip_order
+            .retain(|id| self.clips.contains_key(*id) && seen.insert(*id));
         for id in self.clips.keys() {
             if !seen.contains(&id) {
                 self.clip_order.push(id);
             }
         }
+        let mut seen = HashSet::new();
         self.machine_order
-            .retain(|id| self.machines.contains_key(*id));
-        let seen: HashSet<_> = self.machine_order.iter().copied().collect();
+            .retain(|id| self.machines.contains_key(*id) && seen.insert(*id));
         for id in self.machines.keys() {
             if !seen.contains(&id) {
                 self.machine_order.push(id);
@@ -544,5 +545,25 @@ mod cycle_tests {
         document.nodes[b].children.push(a);
         let text = save(&RenFile::new(document, "cycle")).unwrap();
         assert!(open(&text).is_err());
+    }
+}
+
+#[cfg(test)]
+mod normalize_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_order_entries_are_dropped() {
+        use renamite_machine::Clip;
+        let mut file = RenFile::new(renamite_model::Document::empty(), "dup");
+        let clip = file.clips.insert(Clip {
+            name: "clip".into(),
+            range: (renamite_animation::Frame(0), renamite_animation::Frame(10)),
+            tracks: Vec::new(),
+            events: Vec::new(),
+        });
+        file.clip_order = vec![clip, clip];
+        file.normalize();
+        assert_eq!(file.clip_order, vec![clip]);
     }
 }

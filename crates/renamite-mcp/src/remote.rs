@@ -94,9 +94,9 @@ fn handle(editor: &mut EditorLink, line: &str) -> Option<String> {
                 .and_then(|params| params.get("arguments"))
                 .cloned()
                 .unwrap_or(json!({}));
-            let text = match editor.call(name, &arguments) {
-                Ok(value) => value.to_string(),
-                Err(message) => message,
+            let (text, is_error) = match editor.call(name, &arguments) {
+                Ok(value) => (value.to_string(), false),
+                Err(message) => (message, true),
             };
             return Some(
                 json!({
@@ -104,7 +104,7 @@ fn handle(editor: &mut EditorLink, line: &str) -> Option<String> {
                     "id": id,
                     "result": {
                         "content": [{"type": "text", "text": text}],
-                        "isError": !text.starts_with('{') && text.contains("error"),
+                        "isError": is_error,
                     },
                 })
                 .to_string(),

@@ -2088,7 +2088,7 @@ pub fn evaluate_with(doc: &Document, comp: CompId, frame: f64, ov: &Overrides) -
         return scene;
     }
     if let Some(c) = doc.compositions.get(comp) {
-        let scope = kurbo::Rect::new(0.0, 0.0, c.size.0 as f64, c.size.1 as f64);
+        let scope = kurbo::Rect::new(0.0, 0.0, c.size.0 as f64, c.size.1 as f64).to_path(0.1);
         eval_group(
             doc,
             &c.children,
@@ -2099,7 +2099,7 @@ pub fn evaluate_with(doc: &Document, comp: CompId, frame: f64, ov: &Overrides) -
             &mut scene,
             0,
             ov,
-            scope,
+            &scope,
             &[],
             &[],
             &mut Vec::new(),
@@ -2178,7 +2178,8 @@ fn eval_group(
     scene: &mut Scene,
     depth: u32,
     ov: &Overrides,
-    scope_rect: kurbo::Rect,
+    /// Current artboard bounds in world space; inverted masks clip to it.
+    world_scope: &BezPath,
     inherited_clips: &[u32],
     seed_paths: &[ShapeEntry],
     visit_stack: &mut Vec<EvalRef>,
@@ -2275,7 +2276,7 @@ fn eval_group(
                 continue;
             }
             let clip = if mask.inverted {
-                inverted_clip_path(&(tf * scope_rect.to_path(0.1)), &world_mask)
+                inverted_clip_path(world_scope, &world_mask)
             } else {
                 ClipPath {
                     path: world_mask,
@@ -2310,7 +2311,7 @@ fn eval_group(
                     scene,
                     depth.saturating_add(1),
                     ov,
-                    scope_rect,
+                    world_scope,
                     clips,
                     &[],
                     visit_stack,
@@ -2338,7 +2339,7 @@ fn eval_group(
                     scene,
                     depth.saturating_add(1),
                     ov,
-                    scope_rect,
+                    world_scope,
                     clips,
                     &[],
                     visit_stack,
@@ -2443,7 +2444,8 @@ fn eval_group(
                     if visit_stack.contains(&EvalRef::Comp(*comp)) {
                         continue;
                     }
-                    let pre_scope = kurbo::Rect::new(0.0, 0.0, c.size.0 as f64, c.size.1 as f64);
+                    let pre_scope = ntf
+                        * kurbo::Rect::new(0.0, 0.0, c.size.0 as f64, c.size.1 as f64).to_path(0.1);
                     visit_stack.push(EvalRef::Comp(*comp));
                     eval_group(
                         doc,
@@ -2455,7 +2457,7 @@ fn eval_group(
                         scene,
                         depth.saturating_add(1),
                         ov,
-                        pre_scope,
+                        &pre_scope,
                         clips,
                         &[],
                         visit_stack,
@@ -2536,7 +2538,7 @@ fn eval_group(
                     scene,
                     depth.saturating_add(1),
                     ov,
-                    scope_rect,
+                    world_scope,
                     clips,
                     &[],
                     visit_stack,
@@ -2559,7 +2561,7 @@ fn eval_group(
                     scene,
                     depth.saturating_add(1),
                     ov,
-                    scope_rect,
+                    world_scope,
                     clips,
                     &[],
                     visit_stack,
@@ -2590,7 +2592,7 @@ fn eval_group(
                     scene,
                     depth.saturating_add(1),
                     ov,
-                    scope_rect,
+                    world_scope,
                     clips,
                     &seeds,
                     visit_stack,
@@ -5669,5 +5671,40 @@ mod tree_cycle_tests {
         doc.nodes[a].children.push(b);
         doc.nodes[b].children.push(a);
         assert!(node_tree_has_cycle(&doc.nodes));
+    }
+}
+
+#[cfg(test)]
+mod mask_scope_tests {
+    use super::*;
+
+    #[test]
+    fn inverted_mask_scope_follows_the_artboard_not_the_layer() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        let size = doc.compositions[main].size;
+        let layer = doc.create_node(Node::new("layer", NodeKind::Layer(LayerProps::default())));
+        doc.attach(layer, Parent::Comp(main), 0).unwrap();
+        doc.nodes[layer].transform.position = Animated::new(glam::DVec2::new(256.0, 256.0));
+        let mask = doc.create_node(Node::new(
+            "mask",
+            NodeKind::Mask(MaskProps {
+                inverted: true,
+                shape: ShapeKind::Rect {
+                    pos: Animated::new(glam::DVec2::ZERO),
+                    size: Animated::new(glam::DVec2::splat(50.0)),
+                    rounded: Animated::new(0.0),
+                },
+            }),
+        ));
+        doc.attach(mask, Parent::Node(layer), 0).unwrap();
+
+        let scene = evaluate(&doc, main, 0.0);
+        let clip = scene.clips.first().expect("inverted mask emits a clip");
+        let bounds = clip.path.bounding_box();
+        assert_eq!(bounds.x0, 0.0);
+        assert_eq!(bounds.y0, 0.0);
+        assert_eq!(bounds.x1, size.0 as f64);
+        assert_eq!(bounds.y1, size.1 as f64);
     }
 }

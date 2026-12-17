@@ -14,7 +14,9 @@ use std::collections::HashSet;
 use glam::DVec2;
 
 use renamite_animation::Animated;
-use renamite_geometry::{BooleanOp, VectorPath, boolean_bez, contours_to_bez, split_bez_subpaths};
+use renamite_geometry::{
+    BezPath, BooleanOp, VectorPath, boolean_bez, contours_to_bez, split_bez_subpaths,
+};
 use renamite_history::{EditorCommand, NodeTree, SelectionChange};
 use renamite_model::{CompId, Document, Node, NodeId, NodeKind, Overrides, Parent, ShapeKind};
 
@@ -216,6 +218,17 @@ pub struct PathfinderEdit {
     pub selection: SelectionChange,
 }
 
+/// `boolean_bez` with "no geometry" reported as an empty contour list: an
+/// intersection can legitimately be empty, and each caller decides what that
+/// means instead of aborting.
+fn boolean_or_empty(a: &BezPath, b: &BezPath, op: BooleanOp) -> Result<Vec<VectorPath>, String> {
+    match boolean_bez(a, b, op) {
+        Ok(paths) => Ok(paths),
+        Err(renamite_geometry::PathOpError::Empty) => Ok(Vec::new()),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
 /// Union / Difference / Intersection / Xor across the selected shape roots.
 ///
 /// The subject keeps its position and receives the result; the other shapes are
@@ -247,8 +260,7 @@ pub fn boolean(
 
     for cutter in ids.iter().copied().skip(1) {
         let rhs = contours_in_subject_space(doc, cutter, subject, frame)?;
-        let result = boolean_bez(&contours_to_bez(&accumulated), &contours_to_bez(&rhs), op)
-            .map_err(|e| e.to_string())?;
+        let result = boolean_or_empty(&contours_to_bez(&accumulated), &contours_to_bez(&rhs), op)?;
         accumulated = result;
     }
 
@@ -324,8 +336,8 @@ pub fn divide(
         let cur_bez = contours_to_bez(&current);
 
         let (inside, outside) = (
-            boolean_bez(&cur_bez, &rhs_bez, BooleanOp::Intersection).map_err(|e| e.to_string())?,
-            boolean_bez(&cur_bez, &rhs_bez, BooleanOp::Difference).map_err(|e| e.to_string())?,
+            boolean_or_empty(&cur_bez, &rhs_bez, BooleanOp::Intersection)?,
+            boolean_or_empty(&cur_bez, &rhs_bez, BooleanOp::Difference)?,
         );
         if !inside.is_empty() {
             pieces.push(inside);
