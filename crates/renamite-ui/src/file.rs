@@ -374,7 +374,8 @@ pub fn save_document_as(session: &SessionRef) -> bool {
     let token = session
         .borrow_mut()
         .begin_file_operation(PendingIntent::Save);
-    let (bytes, fingerprint) = match session.borrow().save_snapshot_with_fingerprint(false) {
+    let snapshot = session.borrow().save_snapshot_with_fingerprint(false);
+    let (bytes, fingerprint) = match snapshot {
         Ok(snapshot) => snapshot,
         Err(e) => {
             session.borrow_mut().finish_file_operation(token);
@@ -785,7 +786,8 @@ fn write_ren(session: &SessionRef, path: &Path) -> bool {
         .borrow_mut()
         .begin_file_operation(PendingIntent::Save);
     let binary = is_binary(path.to_string_lossy().as_ref());
-    let (bytes, fingerprint) = match session.borrow().save_snapshot_with_fingerprint(binary) {
+    let snapshot = session.borrow().save_snapshot_with_fingerprint(binary);
+    let (bytes, fingerprint) = match snapshot {
         Ok(snapshot) => snapshot,
         Err(error) => {
             session.borrow_mut().finish_file_operation(token);

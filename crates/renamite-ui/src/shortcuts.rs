@@ -78,6 +78,7 @@ pub fn handle_global_action(session: &SessionRef, action: repose_core::shortcuts
             true
         }
         Action::Save => {
+            drop(s);
             crate::file::save_document(session);
             true
         }
