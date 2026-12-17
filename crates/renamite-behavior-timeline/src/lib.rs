@@ -677,8 +677,12 @@ fn clamp_delta(ctx: &TimelineCtx, origins: &[KeyRef], want: i64) -> i64 {
     let mut lo = i64::MIN;
     let mut hi = i64::MAX;
     for r in origins {
-        lo = lo.max(ctx.range.0.0 - r.frame.0);
-        hi = hi.min(ctx.range.1.0 - r.frame.0);
+        lo = lo.max(ctx.range.0.0.saturating_sub(r.frame.0));
+        hi = hi.min(ctx.range.1.0.saturating_sub(r.frame.0));
+    }
+    // A selection spanning more than the timeline range cannot fit; leave it.
+    if lo > hi {
+        return 0;
     }
     want.clamp(lo, hi)
 }
