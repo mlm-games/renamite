@@ -572,7 +572,9 @@ fn reorder(ctx: &MenuContext, how: Reorder) -> Vec<ToolOutput> {
             None => parents.push((parent, vec![id])),
         }
     }
-    for (parent, ids) in parents {
+    for (parent, mut ids) in parents {
+        ids.sort_unstable();
+        ids.dedup();
         let mut order = children_of(ctx.doc, parent);
         let original = order.clone();
         let mut moves: Vec<(NodeId, usize)> = Vec::new();
@@ -936,6 +938,21 @@ mod tests {
     }
 
     #[test]
+    fn ungroup_keeps_child_order_after_siblings() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        attach(&mut doc, Parent::Comp(main), "Top", NodeKind::Group);
+        attach(&mut doc, Parent::Comp(main), "Second", NodeKind::Group);
+        let group = attach(&mut doc, Parent::Comp(main), "Group", NodeKind::Group);
+        let a = attach(&mut doc, Parent::Node(group), "A", NodeKind::Group);
+        let b = attach(&mut doc, Parent::Node(group), "B", NodeKind::Group);
+        let paint = StylePaint::solid(renamite_model::Color::BLACK);
+        let selection = [group];
+        let ctx = context(&doc, &selection, &paint, main);
+        assert_eq!(moves(&ungroup(&ctx)), vec![(a, 2), (b, 3)]);
+    }
+
+    #[test]
     fn ungroup_bakes_group_transform() {
         let mut doc = Document::empty();
         let main = doc.main;
@@ -962,16 +979,7 @@ mod tests {
     fn reorder_front_tracks_shifting_indices() {
         let mut doc = Document::empty();
         let main = doc.main;
-        let ids: Vec<NodeId> = (0..4)
-            .map(|i| {
-                attach(
-                    &mut doc,
-                    Parent::Comp(main),
-                    &format!("n{i}"),
-                    NodeKind::Group,
-                )
-            })
-            .collect();
+        let ids = four_siblings(&mut doc);
         let selection = [ids[2], ids[1]];
         let paint = StylePaint::solid(renamite_model::Color::BLACK);
         let ctx = context(&doc, &selection, &paint, main);
@@ -979,5 +987,48 @@ mod tests {
             moves(&reorder(&ctx, Reorder::Front)),
             vec![(ids[1], 0), (ids[2], 1)]
         );
+    }
+
+    #[test]
+    fn reorder_back_tracks_shifting_indices() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        let ids = four_siblings(&mut doc);
+        let selection = [ids[0], ids[1]];
+        let paint = StylePaint::solid(renamite_model::Color::BLACK);
+        let ctx = context(&doc, &selection, &paint, main);
+        assert_eq!(
+            moves(&reorder(&ctx, Reorder::Back)),
+            vec![(ids[0], 3), (ids[1], 3)]
+        );
+    }
+
+    #[test]
+    fn reorder_forward_keeps_selected_run_together() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        let ids = four_siblings(&mut doc);
+        let selection = [ids[0], ids[1]];
+        let paint = StylePaint::solid(renamite_model::Color::BLACK);
+        let ctx = context(&doc, &selection, &paint, main);
+        assert!(moves(&reorder(&ctx, Reorder::Forward)).is_empty());
+    }
+
+    #[test]
+    fn reorder_ignores_duplicate_selection() {
+        let mut doc = Document::empty();
+        let main = doc.main;
+        let ids = four_siblings(&mut doc);
+        let selection = [ids[0], ids[0]];
+        let paint = StylePaint::solid(renamite_model::Color::BLACK);
+        let ctx = context(&doc, &selection, &paint, main);
+        assert!(moves(&reorder(&ctx, Reorder::Front)).is_empty());
+    }
+
+    fn four_siblings(doc: &mut Document) -> Vec<NodeId> {
+        let main = doc.main;
+        (0..4)
+            .map(|i| attach(doc, Parent::Comp(main), &format!("n{i}"), NodeKind::Group))
+            .collect()
     }
 }

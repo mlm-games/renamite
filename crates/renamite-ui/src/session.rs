@@ -1063,11 +1063,11 @@ impl Session {
         self.finalize_open_edit();
         let mut created = Vec::new();
         self.history.begin(label.to_owned());
-        for (pasted, mut item) in items.into_iter().enumerate() {
+        for mut item in items {
             nudge_tree(&mut item.tree, offset);
             if let Some(id) = self.history_apply(renamite_history::EditorCommand::InsertNode {
                 parent: renamite_model::Parent::Comp(self.file.document.main),
-                index: pasted,
+                index: created.len(),
                 tree: item.tree,
             }) {
                 created.push(id);
@@ -1120,6 +1120,8 @@ impl Session {
         });
 
         let mut created = Vec::new();
+        let mut last_parent = None;
+        let mut inserted = 0usize;
 
         for item in items {
             let parent = if self.parent_is_attached(item.source_parent) {
@@ -1127,13 +1129,18 @@ impl Session {
             } else {
                 renamite_model::Parent::Comp(self.file.document.main)
             };
+            if last_parent != Some(parent) {
+                last_parent = Some(parent);
+                inserted = 0;
+            }
 
             if let Some(id) = self.history_apply(EditorCommand::InsertNode {
                 parent,
-                index: item.source_index,
+                index: item.source_index.saturating_add(inserted),
                 tree: item.tree,
             }) {
                 created.push(id);
+                inserted += 1;
             }
         }
 
