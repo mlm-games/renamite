@@ -5,7 +5,7 @@ use renamite_animation::Animated;
 use renamite_history::{EditorCommand, NodeTree, SelectionChange, ToolId, ToolOutput};
 use renamite_model::{
     CompId, Document, FillRule, Node, NodeId, NodeKind, Parent, ShapeKind, StarKind, StyleKind,
-    StylePaint, TextAlign, TextNode,
+    StylePaint, TextAlign, TextNode, node_supports_transform,
 };
 use smallvec::{SmallVec, smallvec};
 
@@ -692,7 +692,19 @@ fn ungroup(ctx: &MenuContext) -> Vec<ToolOutput> {
         return vec![];
     }
     let mut cmds = SmallVec::new();
+    let group_transform = group.transform.clone();
     for k in kids {
+        if let Some(kid) = ctx.doc.nodes.get(k)
+            && node_supports_transform(&kid.kind)
+        {
+            let baked = group_transform.compose_parent(&kid.transform);
+            if baked != kid.transform {
+                cmds.push(EditorCommand::SetNodeTransform {
+                    id: k,
+                    transform: baked,
+                });
+            }
+        }
         cmds.push(EditorCommand::MoveNode {
             id: k,
             new_parent: g_parent,

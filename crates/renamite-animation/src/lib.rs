@@ -1,7 +1,9 @@
 //! Time and tweening. Integer frames internally - no FP drift on scrub/import.
 
+use std::collections::BTreeSet;
+
 use glam::DVec2;
-use renamite_geometry::{Anchor, VectorPath, match_topology};
+use renamite_geometry::{Affine, Anchor, VectorPath, match_topology};
 use serde::{Deserialize, Serialize};
 
 mod tween_sequence;
@@ -428,6 +430,26 @@ pub struct TransformSample {
     pub skew_axis: f64,
 }
 
+impl TransformSample {
+    /// Linear part (rotation * skew * scale) as an affine.
+    pub fn linear_affine(&self) -> Affine {
+        let axis = self.skew_axis.to_radians();
+        let skew = Affine::rotate(axis)
+            * Affine::skew(self.skew.to_radians().tan(), 0.0)
+            * Affine::rotate(-axis);
+        Affine::rotate(self.rotation_deg.to_radians())
+            * skew
+            * Affine::scale_non_uniform(self.scale.x / 100.0, self.scale.y / 100.0)
+    }
+
+    /// Full local affine: translate * linear * translate(-anchor).
+    pub fn affine(&self) -> Affine {
+        Affine::translate((self.position.x, self.position.y))
+            * self.linear_affine()
+            * Affine::translate((-self.anchor.x, -self.anchor.y))
+    }
+}
+
 impl AnimatedTransform {
     pub fn identity() -> Self {
         Self {
@@ -449,6 +471,197 @@ impl AnimatedTransform {
             skew_axis: self.skew_axis.value_at(frame),
         }
     }
+
+    fn linear_key_times(&self) -> BTreeSet<Frame> {
+        let mut times = BTreeSet::new();
+        times.extend(key_frames(&self.scale));
+        times.extend(key_frames(&self.rotation));
+        times.extend(key_frames(&self.skew));
+        times.extend(key_frames(&self.skew_axis));
+        times
+    }
+
+    fn linear_is_static(&self) -> bool {
+        !self.scale.has_keys()
+            && !self.rotation.has_keys()
+            && !self.skew.has_keys()
+            && !self.skew_axis.has_keys()
+    }
+
+    fn linear_is_identity(&self) -> bool {
+        fn all<T>(prop: &Animated<T>, ok: impl Fn(&T) -> bool) -> bool {
+            ok(&prop.base) && prop.keyframes.iter().all(|key| ok(&key.value))
+        }
+        all(&self.scale, |scale| *scale == DVec2::splat(100.0))
+            && all(&self.rotation, |rotation| rotation.0 == 0.0)
+            && all(&self.skew, |skew| *skew == 0.0)
+    }
+
+    /// Bake this transform, as a parent, into `child`'s local transform.
+    /// Values at every key time match `self * child` exactly; keys are added
+    /// where the parent animates, so frames between keys can drift when eased
+    /// properties of both animate at once.
+    pub fn compose_parent(&self, child: &Self) -> Self {
+        let mut result = child.clone();
+
+        let position_times = {
+            let mut times = BTreeSet::new();
+            times.extend(key_frames(&child.position));
+            times.extend(key_frames(&self.position));
+            times.extend(key_frames(&self.anchor));
+            if !self.linear_is_static() && !self.linear_is_identity() {
+                times.extend(self.linear_key_times());
+            }
+            times
+        };
+        let position_at = |frame: f64| {
+            let parent = self.sample(frame);
+            parent.position
+                + apply_linear(
+                    parent.linear_affine(),
+                    child.position.value_at(frame) - parent.anchor,
+                )
+        };
+        if position_times.is_empty() {
+            result.position = Animated::new(position_at(0.0));
+        } else {
+            let mut position = child.position.clone();
+            position.base = position_at(0.0);
+            for time in position_times {
+                if position.set_key(time, position_at(time.0 as f64)) == KeyEdit::Added {
+                    inherit_previous_easing(&mut position, time);
+                }
+            }
+            result.position = position;
+        }
+
+        if self.linear_is_identity() {
+            return result;
+        }
+        let start = {
+            let parent = self.sample(0.0);
+            let kid = child.sample(0.0);
+            decompose_linear(
+                parent.linear_affine() * kid.linear_affine(),
+                kid.rotation_deg,
+            )
+        };
+        if self.linear_is_static() {
+            let parent = self.sample(0.0);
+            if (parent.scale - DVec2::splat(100.0)).length_squared() < 1e-12 && parent.skew == 0.0 {
+                result.rotation = mapped_animated(&child.rotation, |rotation| {
+                    Angle(rotation.0 + parent.rotation_deg)
+                });
+                return result;
+            }
+            if parent.rotation_deg == 0.0
+                && parent.skew == 0.0
+                && (parent.scale.x - parent.scale.y).abs() < 1e-9
+            {
+                let factor = parent.scale.x / 100.0;
+                result.scale = mapped_animated(&child.scale, |scale| *scale * factor);
+                return result;
+            }
+        }
+
+        let linear_times = {
+            let mut times = self.linear_key_times();
+            times.extend(child.linear_key_times());
+            times
+        };
+        if linear_times.is_empty() {
+            result.rotation = Animated::new(Angle(start.0));
+            result.skew = Animated::new(start.1);
+            result.scale = Animated::new(start.2);
+            result.skew_axis = Animated::new(0.0);
+            return result;
+        }
+        let mut rotation = child.rotation.clone();
+        let mut skew = child.skew.clone();
+        let mut scale = child.scale.clone();
+        rotation.base = Angle(start.0);
+        skew.base = start.1;
+        scale.base = start.2;
+        let mut reference = start.0;
+        for time in linear_times {
+            let parent = self.sample(time.0 as f64);
+            let kid = child.sample(time.0 as f64);
+            let (rotation_value, skew_value, scale_value) =
+                decompose_linear(parent.linear_affine() * kid.linear_affine(), reference);
+            reference = rotation_value;
+            if rotation.set_key(time, Angle(rotation_value)) == KeyEdit::Added {
+                inherit_previous_easing(&mut rotation, time);
+            }
+            if skew.set_key(time, skew_value) == KeyEdit::Added {
+                inherit_previous_easing(&mut skew, time);
+            }
+            if scale.set_key(time, scale_value) == KeyEdit::Added {
+                inherit_previous_easing(&mut scale, time);
+            }
+        }
+        result.rotation = rotation;
+        result.skew = skew;
+        result.scale = scale;
+        result.skew_axis = Animated::new(0.0);
+        result
+    }
+}
+
+fn key_frames<T>(prop: &Animated<T>) -> impl Iterator<Item = Frame> + '_ {
+    prop.keyframes.iter().map(|key| key.frame)
+}
+
+/// Apply only the linear part of `m` to `v`.
+fn apply_linear(m: Affine, v: DVec2) -> DVec2 {
+    let c = m.as_coeffs();
+    DVec2::new(c[0] * v.x + c[2] * v.y, c[1] * v.x + c[3] * v.y)
+}
+
+/// Split a linear affine back into (rotation, skew, scale) with skew axis 0:
+/// `rotate(rotation) * skew_x(skew) * scale` reproduces `m` exactly.
+fn decompose_linear(m: Affine, rotation_ref: f64) -> (f64, f64, DVec2) {
+    let c = m.as_coeffs();
+    let (m11, m12, m21, m22) = (c[0], c[2], c[1], c[3]);
+    let mut rotation = if m11 * m11 + m21 * m21 > 1e-24 {
+        m21.atan2(m11).to_degrees()
+    } else {
+        (-m12).atan2(m22).to_degrees()
+    };
+    while rotation - rotation_ref > 180.0 {
+        rotation -= 360.0;
+    }
+    while rotation - rotation_ref < -180.0 {
+        rotation += 360.0;
+    }
+    let (sin, cos) = rotation.to_radians().sin_cos();
+    let u00 = cos * m11 + sin * m21;
+    let u01 = cos * m12 + sin * m22;
+    let u11 = -sin * m12 + cos * m22;
+    let skew = u01.atan2(u11).to_degrees();
+    (rotation, skew, DVec2::new(u00 * 100.0, u11 * 100.0))
+}
+
+fn mapped_animated<T: Tween>(prop: &Animated<T>, mut map: impl FnMut(&T) -> T) -> Animated<T> {
+    let mut mapped = prop.clone();
+    mapped.base = map(&prop.base);
+    for key in &mut mapped.keyframes {
+        let value = map(&key.value);
+        key.value = value;
+    }
+    mapped
+}
+
+fn inherit_previous_easing<T: Tween>(prop: &mut Animated<T>, frame: Frame) {
+    let Some(index) = prop.keyframes.iter().position(|key| key.frame == frame) else {
+        return;
+    };
+    if index == 0 {
+        return;
+    }
+    let previous = &prop.keyframes[index - 1];
+    let (interpolation, ease_out, ease_in) =
+        (previous.interpolation, previous.ease_out, previous.ease_in);
+    prop.set_easing(frame, interpolation, ease_out, ease_in);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

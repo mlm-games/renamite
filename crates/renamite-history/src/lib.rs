@@ -255,6 +255,12 @@ pub enum EditorCommand {
         id: NodeId,
         kind: renamite_model::StarKind,
     },
+    /// Swap a node's whole transform (ungroup bakes a parent transform into
+    /// its children). Exact inverse: restore the previous transform.
+    SetNodeTransform {
+        id: NodeId,
+        transform: renamite_animation::AnimatedTransform,
+    },
     /// Swap a node's whole kind (e.g. primitive Shape -> evaluated Path).
     /// Exact inverse: restore the previous kind.
     SetNodeKind {
@@ -766,6 +772,7 @@ fn apply_command(
         | RestoreMask { .. }
         | SetMaskInverted { .. }
         | SetZigZagSmooth { .. }
+        | SetNodeTransform { .. }
         | SetNodeKind { .. }
         | SetStatic { .. }
         | AddKeyframe { .. }
@@ -1595,6 +1602,17 @@ fn apply_document_command(
                 vec![AddWarpPin {
                     id: *id,
                     pin: pin.clone(),
+                }],
+            ))
+        }
+        SetNodeTransform { id, transform } => {
+            let node = doc.nodes.get_mut(*id).ok_or(ModelError::MissingNode)?;
+            let old = std::mem::replace(&mut node.transform, transform.clone());
+            Ok((
+                None,
+                vec![SetNodeTransform {
+                    id: *id,
+                    transform: old,
                 }],
             ))
         }

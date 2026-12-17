@@ -1768,19 +1768,11 @@ pub fn node_affine(doc: &Document, id: NodeId, frame: f64) -> Affine {
 }
 
 fn linear_affine_of(sample: &renamite_animation::TransformSample) -> Affine {
-    let axis = sample.skew_axis.to_radians();
-    let skew = Affine::rotate(axis)
-        * Affine::skew(sample.skew.to_radians().tan(), 0.0)
-        * Affine::rotate(-axis);
-    Affine::rotate(sample.rotation_deg.to_radians())
-        * skew
-        * Affine::scale_non_uniform(sample.scale.x / 100.0, sample.scale.y / 100.0)
+    sample.linear_affine()
 }
 
 fn affine_of(sample: &renamite_animation::TransformSample) -> Affine {
-    Affine::translate((sample.position.x, sample.position.y))
-        * linear_affine_of(sample)
-        * Affine::translate((-sample.anchor.x, -sample.anchor.y))
+    sample.affine()
 }
 
 /// Resolved transform information for one node at an editor frame.
