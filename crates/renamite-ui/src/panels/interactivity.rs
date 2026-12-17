@@ -82,12 +82,13 @@ fn graph_local_origin(rect: &Rc<RefCell<Option<Rect>>>) -> DVec2 {
         .unwrap_or(DVec2::ZERO)
 }
 
-/// The gesture centre (window px) in graph-canvas-local dp.
+/// The gesture centre (window px) in graph-canvas-local px. The graph view,
+/// its pointer hits and its drawing all work in physical px; only the layout
+/// rect is dp, so its origin is scaled before subtracting.
 fn graph_local_point(rect: &Rc<RefCell<Option<Rect>>>, p: Vec2) -> DVec2 {
     let scale = repose_core::locals::effective_density_scale().max(1e-6) as f64;
-    let dp = DVec2::new(p.x as f64 / scale, p.y as f64 / scale);
     let origin = graph_local_origin(rect);
-    DVec2::new(dp.x - origin.x, dp.y - origin.y)
+    DVec2::new(p.x as f64 - origin.x * scale, p.y as f64 - origin.y * scale)
 }
 
 pub fn InteractivityPanel(session: SessionRef) -> View {

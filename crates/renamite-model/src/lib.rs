@@ -178,9 +178,51 @@ impl<'de> Deserialize<'de> for Document {
         }) {
             return Err(DeError::custom("image node references a missing asset"));
         }
+        if node_tree_has_cycle(&document.nodes) {
+            return Err(DeError::custom("node tree contains a cycle"));
+        }
         document.ensure_main_composition();
         Ok(document)
     }
+}
+
+/// Depth-first walk of the child edges, rejecting a node that is its own
+/// ancestor. Shared children (a DAG) are legal and finish normally.
+fn node_tree_has_cycle(nodes: &NodeMap) -> bool {
+    // 0 = unvisited, 1 = on the current path, 2 = finished.
+    let mut state: std::collections::HashMap<NodeId, u8> = std::collections::HashMap::new();
+    let mut stack: Vec<(NodeId, usize)> = Vec::new();
+    for (root, _) in nodes.iter() {
+        if state.get(&root).copied().unwrap_or(0) != 0 {
+            continue;
+        }
+        state.insert(root, 1);
+        stack.push((root, 0));
+        while let Some(&(current, next)) = stack.last() {
+            let children: &[NodeId] = nodes
+                .get(current)
+                .map(|node| node.children.as_slice())
+                .unwrap_or(&[]);
+            if next >= children.len() {
+                state.insert(current, 2);
+                stack.pop();
+                continue;
+            }
+            if let Some(top) = stack.last_mut() {
+                top.1 += 1;
+            }
+            let child = children[next];
+            match state.get(&child).copied().unwrap_or(0) {
+                0 => {
+                    state.insert(child, 1);
+                    stack.push((child, 0));
+                }
+                1 => return true,
+                _ => {}
+            }
+        }
+    }
+    false
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

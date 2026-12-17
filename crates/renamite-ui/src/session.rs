@@ -797,6 +797,12 @@ impl Session {
             return;
         };
 
+        let [pa, pb, pc, pd, _, _] = transform.parent_world.as_coeffs();
+        let [la, lb, lc, ld, _, _] = transform.linear.as_coeffs();
+        if (pa * pd - pb * pc).abs() <= 1e-12 || (la * ld - lb * lc).abs() <= 1e-12 {
+            return;
+        }
+
         let parent_point =
             transform.parent_world.inverse() * Point::new(world_center.x, world_center.y);
 
@@ -808,20 +814,29 @@ impl Session {
 
         let new_anchor = transform.anchor + delta_anchor;
 
+        let frame = renamite_animation::Frame(self.playback.head.round() as i64);
+        let record = self.record_for_writes();
+        let document = &self.file.document;
+        let anchor = renamite_history::resolve_property_edit(
+            document,
+            *node,
+            &PropPath::new("transform.anchor"),
+            Value::DVec2(new_anchor),
+            frame,
+            record,
+        );
+        let position = renamite_history::resolve_property_edit(
+            document,
+            *node,
+            &PropPath::new("transform.position"),
+            Value::DVec2(new_position),
+            frame,
+            record,
+        );
+
         let outs: OutputVec = smallvec![
             ToolOutput::BeginTransaction("Center pivot".into()),
-            ToolOutput::Commands(smallvec![
-                EditorCommand::SetStatic {
-                    id: *node,
-                    prop: PropPath::new("transform.anchor"),
-                    value: Value::DVec2(new_anchor),
-                },
-                EditorCommand::SetStatic {
-                    id: *node,
-                    prop: PropPath::new("transform.position"),
-                    value: Value::DVec2(new_position),
-                },
-            ]),
+            ToolOutput::Commands(smallvec![anchor, position]),
             ToolOutput::CommitTransaction,
         ];
 
