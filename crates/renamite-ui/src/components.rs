@@ -23,7 +23,7 @@ pub fn PanelSurface(content: View) -> View {
         SurfaceConfig {
             modifier: Modifier::new().fill_max_size(),
             color: theme().surface_container_low,
-            content_color: theme().on_surface,
+            content_color: Some(theme().on_surface),
             shape_radius: 14.0.dp(),
             border: Some((1.0.dp(), theme().outline_variant.with_alpha(140))),
             ..Default::default()
@@ -157,7 +157,7 @@ pub fn CollapsibleSection(
         SurfaceConfig {
             modifier: card,
             color: th.surface_container_low,
-            content_color: th.on_surface,
+            content_color: Some(th.on_surface),
             shape_radius: 12.0.dp(),
             border: Some((1.0.dp(), th.outline_variant.with_alpha(140))),
             ..Default::default()
