@@ -3449,7 +3449,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "renamite-animation"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "proptest",
@@ -3459,7 +3459,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-behavior-canvas"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "kurbo",
@@ -3475,7 +3475,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-behavior-common"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "kurbo",
@@ -3491,7 +3491,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-behavior-timeline"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "renamite-animation",
@@ -3505,7 +3505,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-cli"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "anyhow",
  "clap",
@@ -3534,7 +3534,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-editor"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "anyhow",
  "env_logger",
@@ -3551,7 +3551,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-examples"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "image",
@@ -3562,7 +3562,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-geometry"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "kurbo",
@@ -3573,7 +3573,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-history"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "proptest",
@@ -3590,7 +3590,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-io-lottie"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "base64 0.23.1",
  "glam 0.34.3",
@@ -3607,7 +3607,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-io-raster"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "image",
@@ -3622,7 +3622,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-io-ren"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "postcard",
@@ -3638,7 +3638,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-io-svg"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "base64 0.23.1",
  "glam 0.34.3",
@@ -3655,7 +3655,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-machine"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "renamite-animation",
@@ -3668,7 +3668,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-mcp"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "log",
@@ -3690,7 +3690,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-model"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "kurbo",
@@ -3706,7 +3706,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-platform"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "directories",
  "futures-lite",
@@ -3720,7 +3720,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-player"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "kurbo",
@@ -3734,7 +3734,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-player-ui"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "renamite-behavior-common",
@@ -3747,7 +3747,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-render-bridge"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "kurbo",
@@ -3764,7 +3764,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-render-offscreen"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "anyhow",
  "glam 0.34.3",
@@ -3788,7 +3788,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-test-support"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "proptest",
@@ -3806,7 +3806,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-text"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "kurbo",
  "repose-text",
@@ -3816,7 +3816,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-ui"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -3858,7 +3858,7 @@ dependencies = [
 
 [[package]]
 name = "renamite-validate"
-version = "0.3.23"
+version = "0.3.24"
 dependencies = [
  "glam 0.34.3",
  "image",
@@ -3879,7 +3879,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "repose-app"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "log",
  "repose-core",
@@ -3890,7 +3890,7 @@ dependencies = [
 
 [[package]]
 name = "repose-canvas"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "lyon_path",
  "lyon_tessellation",
@@ -3900,7 +3900,7 @@ dependencies = [
 
 [[package]]
 name = "repose-core"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "accesskit",
  "log",
@@ -3913,7 +3913,7 @@ dependencies = [
 
 [[package]]
 name = "repose-devtools"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "repose-core",
  "web-time",
@@ -3922,7 +3922,7 @@ dependencies = [
 
 [[package]]
 name = "repose-docking"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "repose-core",
  "repose-ui",
@@ -3931,7 +3931,7 @@ dependencies = [
 
 [[package]]
 name = "repose-macros"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3940,7 +3940,7 @@ dependencies = [
 
 [[package]]
 name = "repose-material"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "repose-canvas",
  "repose-core",
@@ -3952,7 +3952,7 @@ dependencies = [
 
 [[package]]
 name = "repose-navigation"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "log",
  "repose-core",
@@ -3963,7 +3963,7 @@ dependencies = [
 
 [[package]]
 name = "repose-platform"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -3999,7 +3999,7 @@ dependencies = [
 
 [[package]]
 name = "repose-render-wgpu"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -4019,7 +4019,7 @@ dependencies = [
 
 [[package]]
 name = "repose-text"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "font-awl",
  "js-sys",
@@ -4038,7 +4038,7 @@ dependencies = [
 
 [[package]]
 name = "repose-tree"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "log",
  "rapidhash",
@@ -4051,7 +4051,7 @@ dependencies = [
 
 [[package]]
 name = "repose-ui"
-version = "0.39.60"
+version = "0.39.63"
 dependencies = [
  "log",
  "repose-core",
