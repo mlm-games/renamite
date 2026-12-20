@@ -34,13 +34,16 @@ pub enum ShellClass {
     Compact,
 }
 
-/// Choose the shell layout from the current window size class (Material 3
-/// adaptive thresholds: <600 dp compact, <840 dp medium, else expanded).
+/// Choose the shell layout from the current window size class. The thresholds
+/// are the Material 3 adaptive ones; the two largest width classes keep the
+/// expanded shell, which already grows to the available width.
 pub fn platform_shell_class() -> ShellClass {
     match repose_core::window_size_class().width {
         repose_core::WidthClass::Compact => ShellClass::Compact,
         repose_core::WidthClass::Medium => ShellClass::Medium,
-        repose_core::WidthClass::Expanded => ShellClass::Expanded,
+        repose_core::WidthClass::Expanded
+        | repose_core::WidthClass::Large
+        | repose_core::WidthClass::ExtraLarge => ShellClass::Expanded,
     }
 }
 

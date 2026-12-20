@@ -1,7 +1,7 @@
 use repose_core::dnd::{DragDropModifierExt, drag_preview_chip, provide_drag_preview};
 use repose_core::input::{Key, KeyEvent};
 use repose_core::{
-    AlignItems, AlignSelf, Brush, Dp, FocusRequester, KeyboardOptions, Modifier,
+    AlignItems, AlignSelf, Brush, Dp, DpSize, FocusRequester, KeyboardOptions, Modifier,
     MutableInteractionSource, PaddingValues, Rect, TextFieldLineLimits, UnitExt, View, dp_to_px,
     remember_auto, remember_state_with_key, remember_with_key, request_frame, theme,
 };
@@ -235,7 +235,7 @@ pub fn CompactIconActionWithKey(
             AppIcon(symbol, 22.0),
             on_click,
             IconButtonConfig {
-                container_size: Some(40.0.dp()),
+                container_size: Some(DpSize::new(40.0.dp(), 40.0.dp())),
                 interaction_source: Some(interaction_source.as_ref().clone()),
                 ..Default::default()
             },
@@ -261,7 +261,7 @@ fn compact_icon_action(
             AppIcon(symbol, 22.0),
             on_click,
             IconButtonConfig {
-                container_size: Some(40.0.dp()),
+                container_size: Some(DpSize::new(40.0.dp(), 40.0.dp())),
                 interaction_source: Some(interaction_source.as_ref().clone()),
                 ..Default::default()
             },
@@ -288,7 +288,7 @@ pub fn ToolAction(
     let interaction_source = remember_auto("interaction", MutableInteractionSource::new);
 
     let config = IconButtonConfig {
-        container_size: Some(48.0.dp()),
+        container_size: Some(DpSize::new(48.0.dp(), 48.0.dp())),
         shape_radius: Some(16.0.dp()),
         interaction_source: Some(interaction_source.as_ref().clone()),
         ..Default::default()

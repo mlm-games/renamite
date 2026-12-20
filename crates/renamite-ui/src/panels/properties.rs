@@ -30,7 +30,7 @@ use renamite_model::{
 };
 use repose_core::input::PointerEvent;
 use repose_core::{
-    AlignItems, Dp, FocusRequester, ImeAction, KeyboardCapitalization, KeyboardOptions,
+    AlignItems, Dp, DpSize, FocusRequester, ImeAction, KeyboardCapitalization, KeyboardOptions,
     KeyboardType, Modifier, Overflow, PaddingValues, UnitExt, View, remember_with_key,
     request_frame, theme,
 };
@@ -905,7 +905,7 @@ fn diamond_button(
                 }
             },
             IconButtonConfig {
-                container_size: Some(32.0.dp()),
+                container_size: Some(DpSize::new(32.0.dp(), 32.0.dp())),
                 ..Default::default()
             },
         ),
