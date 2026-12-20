@@ -1154,13 +1154,7 @@ fn nav_item(
     symbol: repose_material::Symbol,
     label: &'static str,
 ) -> NavItem {
-    NavItem {
-        icon: AppIcon(symbol, 24.0),
-        label: label.to_owned(),
-        on_click: Rc::new(move || {
-            session.borrow_mut().set_active_page(page);
-        }),
-        enabled: true,
-        interaction_source: None,
-    }
+    NavItem::new(AppIcon(symbol, 24.0), label, move || {
+        session.borrow_mut().set_active_page(page);
+    })
 }

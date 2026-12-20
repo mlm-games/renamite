@@ -364,6 +364,7 @@ impl SceneRenderer {
             origin_x: 0.0,
             origin_y: 0.0,
             perspective: [0.0, 0.0, 1.0],
+            ..Default::default()
         }
     }
 
@@ -703,6 +704,7 @@ impl SceneRenderer {
                             filter: ImageFilter::Linear,
                             source_rect: None,
                             alignment: ImageAlignment::Center,
+                            ..Default::default()
                         },
                     });
 

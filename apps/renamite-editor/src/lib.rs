@@ -120,6 +120,7 @@ pub extern "C" fn android_main(android_app: winit::platform::android::activity::
                 left: insets.left,
                 right: insets.right,
                 ime_bottom: insets.ime_bottom,
+                ..Default::default()
             };
             repose_core::locals::set_window_insets_default(r);
         },

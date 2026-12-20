@@ -172,16 +172,7 @@ pub fn FileMenu(session: SessionRef) -> View {
     });
 
     let item = |text: &'static str, action: Rc<dyn Fn()>| {
-        DropdownMenuEntry::Item(DropdownMenuItem {
-            text: text.into(),
-            leading_icon: None,
-            selected_leading_icon: None,
-            trailing_icon: None,
-            on_click: action,
-            enabled: true,
-            selected: false,
-            role: None,
-        })
+        DropdownMenuEntry::Item(DropdownMenuItem::new(text, move || action()))
     };
 
     let items = vec![
