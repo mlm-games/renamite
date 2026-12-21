@@ -3879,7 +3879,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "repose-app"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "log",
  "repose-core",
@@ -3890,7 +3890,7 @@ dependencies = [
 
 [[package]]
 name = "repose-canvas"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "lyon_path",
  "lyon_tessellation",
@@ -3900,7 +3900,7 @@ dependencies = [
 
 [[package]]
 name = "repose-core"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "accesskit",
  "log",
@@ -3913,7 +3913,7 @@ dependencies = [
 
 [[package]]
 name = "repose-devtools"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "repose-core",
  "web-time",
@@ -3922,7 +3922,7 @@ dependencies = [
 
 [[package]]
 name = "repose-docking"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "repose-core",
  "repose-ui",
@@ -3931,7 +3931,7 @@ dependencies = [
 
 [[package]]
 name = "repose-macros"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3940,7 +3940,7 @@ dependencies = [
 
 [[package]]
 name = "repose-material"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "repose-canvas",
  "repose-core",
@@ -3952,7 +3952,7 @@ dependencies = [
 
 [[package]]
 name = "repose-navigation"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "log",
  "repose-core",
@@ -3963,7 +3963,7 @@ dependencies = [
 
 [[package]]
 name = "repose-platform"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -3999,7 +3999,7 @@ dependencies = [
 
 [[package]]
 name = "repose-render-wgpu"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -4019,7 +4019,7 @@ dependencies = [
 
 [[package]]
 name = "repose-text"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "font-awl",
  "js-sys",
@@ -4038,7 +4038,7 @@ dependencies = [
 
 [[package]]
 name = "repose-tree"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "log",
  "rapidhash",
@@ -4051,7 +4051,7 @@ dependencies = [
 
 [[package]]
 name = "repose-ui"
-version = "0.39.67"
+version = "0.39.68"
 dependencies = [
  "log",
  "repose-core",
