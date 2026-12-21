@@ -1,3 +1,70 @@
+## v0.3.24
+
+- Commit picker drag when leaving the widget
+- Narrow time stretch warning
+- Fix Lottie parent bake and layer edges
+- Test profile presets and parent ids
+- Fix warning string type
+- Fix dead profile preset, layer windows and Lottie parent ids
+- Keep the range end editable in the timeline
+- Bake Lottie layer parenting into transforms
+- Fix parameter comment
+- Fix mask scope, empty booleans, remote errors and order dupes
+- Fix diff abbreviation on multibyte text
+- Test node tree cycle rejection
+- Fix pivot keys, cyclic trees and pinch units
+- Fix MCP scrub call
+- Fix MCP seek Player calls
+- Fix wedged guards, unguarded trees and stale control edits
+- Document exclusive layer end and hide failed recovery
+- Exclude the range end from timeline ticks and paste
+- Use half-open layer windows
+- Fix session borrows in export paths
+- Scale SVG stroke widths with the element transform
+- Add dropdown menu item role
+- Repair main composition on project open
+- Clamp timeline delta without overflow
+- Guard precomp cycles
+- Fix clip key move and grouping undo
+- Cap raster sheet decode size
+- Fix paste index shifts and reorder duplicates
+- Convert typography font sizes to Sp
+- Fix test selection borrows
+- Store MCP property angles in degrees
+- Store imported SVG rotation in degrees
+- Test node order preservation
+- Preserve node order in multi-node edits
+- Fix Surface content_color type
+- Bake group transform when ungrouping
+- Fix session double borrows in save paths
+- Fix resolver font data coercion
+- Bump glam, linesweeper, usvg and other deps
+- Bump rlobkit to 0.8.40
+- Exclude golden tests from parallel run
+- Run golden tests serially
+- Format workspace
+- fix: wesl via crates.io 0.6
+- fix: drop wesl pin, repose uses 0.6
+- fix: pin deterministic wesl
+- Convert menu anchor px to dp
+- Add selected fields to dropdown menu items
+- Update offscreen descriptors for current wgpu
+- Check out repose sibling in GPU, pages, and release workflows
+- Use path deps on Repose 0.39
+- Use core-splashscreen 1.2.0
+- Bump cargo-rapk pin to 0.26.3
+- Pin kotlin-stdlib version for dex
+- Coordinate kotlin-stdlib for splashscreen dep
+- Bump rlobkit-app-events to 0.8.22
+- Use splash theme on Android
+- move rlobkit to 0.8, refresh lock
+- give wasm builds a 16 MiB stack
+- uncomment workspace repose deps
+- move to repose 0.38
+- repose 0.35 migration
+- fix: pin alignment lines drawn at wrong position (world vs screen coords)
+
+
 ## v0.3.22
 
 - Add selected fields to dropdown menu items
