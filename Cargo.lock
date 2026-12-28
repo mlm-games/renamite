@@ -709,6 +709,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "chrono"
+version = "0.4.46"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb"
+dependencies = [
+ "iana-time-zone",
+ "js-sys",
+ "num-traits",
+ "wasm-bindgen",
+ "windows-link 0.2.1",
+]
+
+[[package]]
 name = "clap"
 version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -796,6 +809,15 @@ dependencies = [
  "serde",
  "termcolor",
  "unicode-width",
+]
+
+[[package]]
+name = "color"
+version = "0.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ec7c5eb7a16992b1904d76c517d170ab353b0e0b3d5a0c81a8a0cd1037893cf"
+dependencies = [
+ "bytemuck",
 ]
 
 [[package]]
@@ -1147,6 +1169,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "etagere"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "482e9b9608874cd691324c61fcc7cc796cf3f7d309b4a6ba4291e240e158fc6f"
+dependencies = [
+ "euclid",
+]
+
+[[package]]
 name = "euclid"
 version = "0.22.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1188,6 +1219,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
 dependencies = [
  "simd-adler32",
+]
+
+[[package]]
+name = "fearless_simd"
+version = "1.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f01f72121f35ff82c86494a151be666e9f76c6614e4b30a98db901247630d908"
+
+[[package]]
+name = "fearless_simd_macros"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3e91d94c6885390b81782d7ee60fd6583b33907333a8b340de25ccf468353315"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1516,6 +1564,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "glifo"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8f12d45bbb0eaf85805a439703c636124b4e70d7a5b5ca97affac0171189c603"
+dependencies = [
+ "bytemuck",
+ "foldhash 0.2.0",
+ "hashbrown 0.17.2",
+ "log",
+ "peniko",
+ "skrifa",
+ "smallvec",
+ "vello_common",
+]
+
+[[package]]
 name = "glob"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1566,6 +1630,15 @@ dependencies = [
  "presser",
  "thiserror 2.0.21",
  "windows",
+]
+
+[[package]]
+name = "guillotiere"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6b17e70c989c36bad147b27a58d148c0741c51448aa5653436547323e524d0ab"
+dependencies = [
+ "euclid",
 ]
 
 [[package]]
@@ -1639,6 +1712,30 @@ name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+
+[[package]]
+name = "iana-time-zone"
+version = "0.1.65"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470"
+dependencies = [
+ "android_system_properties",
+ "core-foundation-sys",
+ "iana-time-zone-haiku",
+ "js-sys",
+ "log",
+ "wasm-bindgen",
+ "windows-core",
+]
+
+[[package]]
+name = "iana-time-zone-haiku"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f"
+dependencies = [
+ "cc",
+]
 
 [[package]]
 name = "icu_collections"
@@ -2994,6 +3091,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
 
 [[package]]
+name = "peniko"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "839c8299360d2e998bdb106dc0a6cd71dcc5f4df51df1b620361bf50e283cca6"
+dependencies = [
+ "bytemuck",
+ "color",
+ "kurbo",
+ "linebender_resource_handle",
+ "smallvec",
+]
+
+[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3879,7 +3989,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "repose-app"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "log",
  "repose-core",
@@ -3890,7 +4000,7 @@ dependencies = [
 
 [[package]]
 name = "repose-canvas"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "lyon_path",
  "lyon_tessellation",
@@ -3900,7 +4010,7 @@ dependencies = [
 
 [[package]]
 name = "repose-core"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "accesskit",
  "log",
@@ -3913,7 +4023,7 @@ dependencies = [
 
 [[package]]
 name = "repose-devtools"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "repose-core",
  "web-time",
@@ -3922,7 +4032,7 @@ dependencies = [
 
 [[package]]
 name = "repose-docking"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "repose-core",
  "repose-ui",
@@ -3931,7 +4041,7 @@ dependencies = [
 
 [[package]]
 name = "repose-macros"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3940,8 +4050,9 @@ dependencies = [
 
 [[package]]
 name = "repose-material"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
+ "chrono",
  "repose-canvas",
  "repose-core",
  "repose-text",
@@ -3952,7 +4063,7 @@ dependencies = [
 
 [[package]]
 name = "repose-navigation"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "log",
  "repose-core",
@@ -3963,7 +4074,7 @@ dependencies = [
 
 [[package]]
 name = "repose-platform"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -3979,6 +4090,7 @@ dependencies = [
  "jni-min-helper",
  "js-sys",
  "log",
+ "ndk",
  "pollster 1.0.3",
  "repose-app",
  "repose-core",
@@ -3999,7 +4111,7 @@ dependencies = [
 
 [[package]]
 name = "repose-render-wgpu"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -4007,6 +4119,7 @@ dependencies = [
  "log",
  "lyon_path",
  "lyon_tessellation",
+ "ndk",
  "pollster 1.0.3",
  "repose-core",
  "repose-text",
@@ -4019,16 +4132,20 @@ dependencies = [
 
 [[package]]
 name = "repose-text"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "font-awl",
+ "futures-util",
+ "icu_properties",
  "js-sys",
  "log",
  "parley",
+ "parley_emoji",
  "rapidhash",
  "skrifa",
  "swash",
  "unicode-segmentation",
+ "vello_cpu",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -4038,7 +4155,7 @@ dependencies = [
 
 [[package]]
 name = "repose-tree"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "log",
  "rapidhash",
@@ -4051,7 +4168,7 @@ dependencies = [
 
 [[package]]
 name = "repose-ui"
-version = "0.39.68"
+version = "0.39.86"
 dependencies = [
  "log",
  "repose-core",
@@ -4093,13 +4210,14 @@ dependencies = [
 
 [[package]]
 name = "rlobkit-app-events"
-version = "0.8.40"
+version = "0.8.54"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82a6f8a5e1995ea31e1be2191e1b97c4f80de2d2b0144ced97b8cd9ae9423ac2"
+checksum = "f0be14dec18330939156a549fdc1840bd40457dd1f3b00060ddfbba7196cc7c8"
 dependencies = [
  "jni",
  "jni-min-helper",
  "log",
+ "ndk",
  "paranoid-android",
  "rlobkit-core",
  "tracing",
@@ -4109,9 +4227,9 @@ dependencies = [
 
 [[package]]
 name = "rlobkit-core"
-version = "0.8.40"
+version = "0.8.54"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a6e12002126fa6ced23bc054968f876b01a31f673619b06ea87244a8848f21a8"
+checksum = "ad704b9ebf5cc0ce5f0bd52cce89da3380be91c8f0e602c1eac6c6298bd9aa5f"
 dependencies = [
  "bytes",
  "dirs",
@@ -5020,6 +5138,37 @@ name = "valuable"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
+
+[[package]]
+name = "vello_common"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "174bb29766b3db7ed643b6355331752d1efc22c196f809120a963dd9d4ec0764"
+dependencies = [
+ "bytemuck",
+ "etagere",
+ "fearless_simd",
+ "fearless_simd_macros",
+ "guillotiere",
+ "log",
+ "peniko",
+ "smallvec",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "vello_cpu"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ae9fbd409e3130cedb84ba0ffbd473e41d2031698520faa053bcafd2bfe4fe5"
+dependencies = [
+ "bytemuck",
+ "fearless_simd",
+ "fearless_simd_macros",
+ "glifo",
+ "hashbrown 0.17.2",
+ "vello_common",
+]
 
 [[package]]
 name = "version_check"
