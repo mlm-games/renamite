@@ -58,6 +58,13 @@
     <control>touch</control>
   </supports>
   <releases>
+    <release version="0.3.25" date="2026-12-30" type="stable">
+      <description>
+        <ul>
+          <li>No user-facing changes were mentioned since previous release</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.24" date="2026-12-21" type="stable">
       <description>
         <ul>

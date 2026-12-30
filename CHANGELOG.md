@@ -1,3 +1,8 @@
+## v0.3.25
+
+- No user-facing changes were mentioned since previous release
+
+
 ## v0.3.24
 
 - Commit picker drag when leaving the widget
